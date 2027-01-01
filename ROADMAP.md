@@ -169,8 +169,16 @@ After native docking passed, the strip was refined with Pomotroid's verified def
 
 Final implemented-stage checks: 40 native docking checks and 46 WPF checks passed; both application builds have zero warnings/errors. User confirmation of docking and appearance remains pending.
 
-## Current phase 3 checkpoint — incomplete
+## Previous phase 3 foundation checkpoint (superseded)
 
 The user confirmed milestones 6/7 and authorised prompts 8/9 plus Pomotroid opening/closing synchronisation and first/second/both-display selection. Prompt 8 has a validated settings model and JSON store with 25 passing checks, but no settings UI or live application wiring yet. Prompt 9 and both extensions are unimplemented. See PHASE_3_HANDOFF.md for the exact authorised remaining work. Preserve the current working bar. No push is authorised.
 
 The user independently ran and confirmed all 25 settings-storage checks passed. Settings foundation is verified; prompt 8 UI and application wiring remain next. Work is paused at the user's request with the full continuation in PHASE_3_HANDOFF.md.
+
+## Phase 3 resumed implementation
+
+Prompts 8/9 and the explicit lifecycle/display extensions are now implemented and under final verification. Settings apply at Save, the tray controls the shared connection and all bars, Follow mode tracks the Pomotroid process, and selected monitors receive independent reservations. Startup is opt-in and never enabled by tests. See PHASE_3_GUIDE.md for manual checks and current controls. No new future milestones are authorised and no push is authorised.
+
+## Current status: Phase 3 implemented, user verification pending
+
+Prompt 8 settings and prompt 9 tray/startup controls are implemented, along with the explicit Pomotroid-following and primary/secondary/both-display extensions. See PHASE_3_GUIDE.md and PHASE_3_HANDOFF.md. Verified storage, UI/host logic and real mixed-DPI dual-display reservations/restoration. Real sign-in, unplug/replug and actual engine exit/relaunch remain manual checks. Keep startup disabled unless the user chooses it. No push and no automatic phase-4 work.

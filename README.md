@@ -1,5 +1,7 @@
 # PomoBar
 
+**Current interface:** settings, tray controls, Pomotroid-following and primary/secondary/both-display support are implemented. Start with [PHASE_3_GUIDE.md](PHASE_3_GUIDE.md) for current usage and verification; older milestone notes below retain learning history.
+
 PomoBar is a Windows desktop application: a thin horizontal progress bar above the Windows taskbar showing the remaining Pomodoro session time from Pomotroid.
 
 This is a beginner learning project using **C# and .NET 10**, with a WPF graphical app and the original console reader. See [WPF_GUIDE.md](WPF_GUIDE.md) for GUI run instructions, file explanations, and verification.
@@ -226,3 +228,7 @@ Auto-hidden/non-bottom taskbars and secondary-monitor docking are unsupported in
 ## Phase 3 settings foundation checkpoint
 
 Settings model/storage code and 25 storage checks now exist, but the app does not load or apply these settings yet. AppSettings.cs describes validated preferences; SettingsStore.cs translates them to/from JSON (serialisation) and saves a complete replacement file only after validation. SettingsChecks.cs tests these behaviours in ignored artifacts. No user settings, Windows startup entries, or display settings were changed. Settings UI, tray controls, Pomotroid-following and multi-monitor selection remain unfinished; see [PHASE_3_HANDOFF.md](PHASE_3_HANDOFF.md).
+
+## Phase 3 interface — settings and tray host
+
+The settings window, tray host, Pomotroid process-following and selected-display docking are implemented. See [PHASE_3_GUIDE.md](PHASE_3_GUIDE.md) for current commands, controls, file explanations and verification. Follow mode leaves a small tray host running when bars disappear; fully exiting that host stops launch detection. Startup remains off by default. The earlier storage-only checkpoint notes above are historical. User verification is still pending.
