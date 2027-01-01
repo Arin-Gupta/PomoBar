@@ -4,7 +4,10 @@ Deliver the independent Windows progress bar first. Work in the order in [DEVELO
 
 ## Current position
 
-The user has manually tested and accepted Phase 3, authorised Phase 4 in sequence, and requested descriptive local commits after successful checks. **No push, Git tag, release publication or repository-visibility change is authorised.** MIT was explicitly selected by the user.
+The user has manually tested and accepted Phase 3 and the packaged application,
+and now explicitly authorises final documentation polish, an installable application,
+and GitHub publication. MIT was explicitly selected. Repository visibility requires
+a separate decision because old history includes author email/local paths.
 
 ## Completed and user-confirmed: Phases 1–3
 
@@ -40,6 +43,7 @@ No user acceptance of these new changes is implied by the earlier Phase 3 confir
 - [x] Add a repeatable package script with content/version checks and SHA-256 checksums.
 - [x] Inspect/extract the final ZIP, verify checksum/version/notices and launch its executable; see RELEASE_VALIDATION.md for exact artifacts.
 - [x] User confirms the extracted build's bar, tray, Settings and Exit work, including desktop-space restoration.
+- [x] Add and compile a per-user installer; verify installation, shortcuts, uninstall registration and cleanup without changing saved preferences/startup.
 - [ ] User: capture screenshots and test on a machine without .NET where available.
 
 ## Milestone 12: local release readiness, then approved publication

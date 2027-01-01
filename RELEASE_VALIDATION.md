@@ -1,4 +1,34 @@
-# PomoBar 1.0.0 — local release validation
+# PomoBar 1.0.0 — release validation
+
+## Final installer release
+
+The user authorised publication after the original local-only preparation below.
+Latest artifacts are in `artifacts/releases/PomoBar-1.0.0-win-x64-20270101-180351/`.
+
+| Asset | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Installer | 51,742,006 | `a86d1cab434beb583dc0643d0f2e597a377284ccde3ecd2e0aa165e17f2cff5d` |
+| Portable ZIP | 69,226,956 | `bf7c4d021102bc291742dda53ed0d96dbfa15105dc1d7398acf260c07e5c18c4` |
+| Application EXE | 172,894,199 | `b687eb611a8269945b11058da9fd65e17505f2e23f8fe97846b195f57cd5fcf5` |
+
+Final packaging reran all 132 non-desktop checks successfully, with zero build
+warnings/errors. Application code did not change from the 203-check regression.
+Inno Setup 6.7.4 compiled the per-user installer successfully. An isolated actual
+install/uninstall verified the installed EXE hash, Start menu shortcut, uninstall
+registration, removal of application/shortcut/registration, preservation of user
+preferences and no change to the pre-existing startup value. No startup entry was
+enabled during testing. Both packages are unsigned. A separate machine without
+.NET and hardware-specific checks remain unverified.
+
+README now includes a labelled sample-data render of the actual WPF control, an
+installer/portable choice, uninstall instructions, and the Pomotroid tray-exit
+explanation. The image contains no desktop or user information.
+
+Publication status is recorded after upload verification. The following original
+local-only record is retained as historical evidence; its older ZIP checksum and
+authorisation status do not describe the final installer release.
+
+## Original local-only review (historical)
 
 Status: **built locally; packaged smoke check confirmed by the user; not published**.
 No tag, push, release upload or repository-visibility change was performed.

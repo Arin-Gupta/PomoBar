@@ -1,5 +1,9 @@
 # Phase 3 implementation — user-confirmed
 
+Historical handoff: use ROADMAP.md and RELEASE_VALIDATION.md for the current
+release state. Later user instructions authorise installer/release publication;
+older permission and next-step notes below describe the Phase 3 checkpoint only.
+
 Prompts 8/9 and the explicitly authorised following/multi-display extensions are implemented and now user-confirmed. The user has authorised Phase 4 and verified local commits. No push is authorised. Read PHASE_3_GUIDE.md for commands, file explanations and the manual checklist; use ROADMAP.md for current work.
 
 ## Behaviour to preserve

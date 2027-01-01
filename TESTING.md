@@ -77,6 +77,12 @@ or signing limitation. Do not turn off protection as a release-verification step
 
 ## What the checks do not prove
 
+For the installer, exit PomoBar first. Run setup, launch PomoBar from the Start
+menu, check Settings and timer display, then exit and uninstall through Windows
+Installed apps. Verify shortcuts and program files are removed, while saved
+preferences remain. Reinstall for continued use. Startup must remain opt-in;
+disable/re-enable it from the installed copy if an old portable path was registered.
+
 Passing automated checks is evidence for the exercised cases, not a promise of
 perfection. Real sign-in, hardware changes, exclusive fullscreen, security policy,
 and clean-machine packaging remain distinct manual acceptance tasks. Keep unchecked

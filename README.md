@@ -4,7 +4,7 @@ A slim Windows progress bar that keeps your Pomotroid session visible while you 
 
 PomoBar reserves a strip of desktop space through the Windows AppBar API, so normal maximized windows leave room for it. The bar follows Pomotroid's time, changes colour for work and breaks, and stays out of your taskbar.
 
-**v1.0.0 is being prepared locally. No public release has been published yet.** The download steps below describe the release package once it is available. See [release validation](RELEASE_VALIDATION.md) for verified results and remaining acceptance checks.
+[Download for Windows x64](https://github.com/Arin-Gupta/PomoBar/releases/latest) · [Setup guide](#install) · [Release notes](RELEASE_NOTES.md)
 
 PomoBar is an **independent, unofficial companion** to [Pomotroid](https://github.com/Splode/pomotroid). Pomotroid supplies the timer; PomoBar does not include a separate timer engine.
 
@@ -22,13 +22,9 @@ PomoBar is an **independent, unofficial companion** to [Pomotroid](https://githu
 
 ## Screenshots
 
-Screenshots will be added by the maintainer before publication:
+![PomoBar showing a half-full work session with 12:30 remaining](docs/images/progress-preview.png)
 
-- [ ] Running work session above the Windows taskbar.
-- [ ] Paused session and break colours.
-- [ ] Settings and tray menu.
-
-These are placeholders, not rendered previews or claims of captured screenshots.
+Rendered application preview with sample timer data. On your desktop the strip spans the selected display; this preview does not show Windows docking.
 
 ## Install
 
@@ -44,12 +40,12 @@ PomoBar connects only to `ws://127.0.0.1:1314/ws` (this computer). It requests `
 
 Requirements: **Windows 11 x64**, a visible bottom Windows taskbar, and Pomotroid's enabled local WebSocket server. Other Windows versions and ARM64 are not validated.
 
-1. Once published, open [PomoBar releases](https://github.com/Arin-Gupta/PomoBar/releases) and download **`PomoBar-1.0.0-win-x64.zip`**. GitHub's automatic “Source code” ZIP is for developers, not the runnable application.
-2. Extract the entire ZIP to a permanent folder you own. Keep its licence and notice files alongside the executable.
-3. Double-click **`PomoBar.Wpf.exe`**. The package includes .NET; users do not need the .NET SDK or a separate .NET runtime installation.
+1. Open [PomoBar releases](https://github.com/Arin-Gupta/PomoBar/releases/latest) and download **`PomoBar-1.0.0-win-x64-setup.exe`**. Run the installer, then launch **PomoBar** from the Start menu. Installation is for your Windows account and does not require administrator privileges.
+2. Prefer a portable copy? Download **`PomoBar-1.0.0-win-x64.zip`**, extract the entire ZIP to a permanent folder you own, and double-click **`PomoBar.Wpf.exe`**. Keep its licence and notice files. GitHub's automatic “Source code” ZIP is for developers, not the runnable application.
+3. Both packages include .NET; users do not need the .NET SDK or a separate runtime installation. Exit an existing PomoBar before installing or upgrading.
 4. Look for PomoBar's information icon in the Windows notification area, including its hidden-icons overflow. Open Pomotroid: the strip appears by default when that process is running.
 
-This is a portable application, not an installer. PomoBar itself does not need administrator privileges. The local build is unsigned, so Windows security policy may warn or block it. Do not disable Windows protection to run it; retain the message if reporting a problem. Clean-machine verification remains on the [manual checklist](TESTING.md).
+The installer adds a Start menu shortcut and a Windows Installed apps entry; a desktop shortcut is optional. It does not enable sign-in startup or install Pomotroid. Both builds are unsigned, so Windows security policy may warn or block them. Do not disable Windows protection to run them; retain the message if reporting a problem. Clean-machine verification remains on the [manual checklist](TESTING.md).
 
 Optional integrity check after extraction:
 
@@ -89,7 +85,7 @@ Preferences live in `%LOCALAPPDATA%\PomoBar\settings.json`. Corrupt or unsupport
 
 Startup adds only PomoBar's value to the current user's Windows Run key. Before moving/upgrading the executable, disable startup, exit PomoBar, move/extract the new version, then enable startup from the new location if desired. Startup launches PomoBar at sign-in, not Pomotroid.
 
-To uninstall: disable startup if enabled, exit from the tray, then delete the extracted folder. Delete `%LOCALAPPDATA%\PomoBar` only if you also want to remove your preferences. Pomotroid is managed separately.
+To uninstall an installed copy: exit from the tray, then use **Windows Settings > Apps > Installed apps > PomoBar > Uninstall**. Its matching startup entry is removed and preferences are preserved. For a portable copy, disable startup if enabled, exit, then delete the extracted folder. Delete `%LOCALAPPDATA%\PomoBar` only if you also want to remove preferences. Pomotroid is managed separately.
 
 ## Troubleshooting
 
@@ -100,6 +96,7 @@ To uninstall: disable startup if enabled, exit from the tray, then delete the ex
 | No extra bar after another launch | One instance per Windows session is intentional. Use the existing tray icon. |
 | Docking warning | Use a visible bottom Windows taskbar. Auto-hide and other taskbar edges are unsupported even when PomoBar itself docks at the top. |
 | Missing selected monitor | PomoBar falls back to primary until the saved device returns. Windows may rename devices after driver changes. |
+| Bar remains after closing Pomotroid's window | Pomotroid can keep running in its tray. Choose Quit/Exit from Pomotroid's tray menu; bars should disappear within about two seconds. |
 | Build says executable is in use | Exit that build through the tray before rebuilding it; Debug and Release use separate folders. |
 | Windows blocks the executable | The build is unsigned. Record the policy message; do not change security settings as a workaround. |
 | Unexpected gap after an abnormal exit | Normal Exit releases reservations. If Explorer retains a gap, save work before manually restarting Explorer or signing out. |
@@ -130,6 +127,8 @@ powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1 -IncludeDesktop
 # Build/test/package a standalone release ZIP locally:
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Package.ps1
+# Installer (requires the Inno Setup 6 compiler; use the folder printed above):
+powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Build-Installer.ps1 -PackageDir "<portable folder>" -Compiler "<path to ISCC.exe>"
 ```
 
 The script policy option applies only to that PowerShell process. It does not change the saved system policy. The first package build downloads official .NET runtime packs from NuGet. Generated binaries, test settings and ZIPs stay under ignored `bin/`, `obj/` and `artifacts/` folders.

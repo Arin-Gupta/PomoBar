@@ -2,7 +2,33 @@
 
 Nothing in this guide runs automatically. Creating local files, a Git tag,
 pushing commits, changing repository visibility and publishing a release are
-different steps. This session authorises local preparation/commits only.
+different steps. The user has now authorised polishing and publishing v1.0.0.
+Repository visibility is handled separately because existing history includes
+author email and historical machine paths.
+
+## Build the installer
+
+First build the portable package below. Install or extract the official
+[Inno Setup 6 compiler](https://jrsoftware.org/inno-setup/downloads) (this release
+uses 6.7.4), then run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Build-Installer.ps1 -PackageDir "<portable package folder>" -Compiler "<path to ISCC.exe>"
+```
+
+`installer/PomoBar.iss` defines the per-user destination, optional desktop shortcut,
+Start menu entry and uninstall behaviour. `scripts/Build-Installer.ps1` verifies
+the application version/checksum, compiles setup and adds its SHA-256 to the
+external manifest. These are build-time tools; users only download the setup EXE.
+No extra runtime dependency was added to PomoBar.
+
+Setup installs to `%LOCALAPPDATA%\Programs\PomoBar`, requires no administrator
+rights, and does not enable startup. Uninstall preserves preferences and removes
+the startup value only if it exactly targets this installed executable. Close
+PomoBar before installation, upgrades or removal. Both installer and app are unsigned.
+Publish the setup EXE, portable ZIP and external SHA256SUMS.txt from the same build.
+The EXE/ZIP manifests identify application bytes; the external manifest also
+identifies the installer itself.
 
 ## Build the portable package
 

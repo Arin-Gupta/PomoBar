@@ -18,6 +18,8 @@ try {
     foreach ($document in @('README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'RELEASE_NOTES.md')) {
         Copy-Item -LiteralPath $document -Destination $package
     }
+    New-Item -ItemType Directory -Path (Join-Path $package 'docs') -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/images') -Destination (Join-Path $package 'docs') -Recurse
     # Developer guides live in the source repository, not the portable ZIP.
     # Rewrite their relative README links so the extracted copy has usable links.
     $readmePath = Join-Path $package 'README.md'

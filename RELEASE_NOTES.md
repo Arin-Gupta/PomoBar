@@ -11,12 +11,15 @@ First release of an independent Windows desktop progress bar for Pomotroid.
   reconnect and exit.
 - Optional Windows sign-in startup and Pomotroid-process following.
 - Automatic reconnect with bounded messages, operation timeouts and clean shutdown.
-- A self-contained Windows x64 portable package, MIT licence and bundled notices.
+- A per-user Windows x64 installer with Start menu shortcut and uninstall support,
+  plus a self-contained portable ZIP, MIT licence and bundled notices.
 
 ## Install
 
-Download `PomoBar-1.0.0-win-x64.zip` from this release's assets, extract it to a
-permanent folder, then open `PomoBar.Wpf.exe`. No separate .NET installation is needed.
+Download `PomoBar-1.0.0-win-x64-setup.exe` from this release's assets, run it, then
+launch PomoBar from the Start menu. No administrator privileges or separate .NET
+installation are needed. Alternatively, extract the portable ZIP and open
+`PomoBar.Wpf.exe`. Exit PomoBar before installing/upgrading. Preferences survive uninstall.
 Download Pomotroid separately from its [official releases](https://github.com/Splode/pomotroid/releases),
 then enable Settings > Advanced > WebSocket Server, port 1314. The validated
 integration target is Pomotroid 1.7.1. The default follow mode shows bars while its
