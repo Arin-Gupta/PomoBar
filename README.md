@@ -2,7 +2,56 @@
 
 PomoBar is a planned Windows desktop application: a thin horizontal progress bar above the Windows taskbar showing the remaining Pomodoro session time from Pomotroid.
 
-This is a beginner learning project using **C#, .NET 10, and WPF**. It is currently in the planning stage. There is no application to build or run yet.
+This is a beginner learning project using **C# and .NET 10**, with WPF planned later. The first prototype is a console app that reads Pomotroid's timer. There is no GUI yet.
+
+## Run the console prototype
+
+1. Open Pomotroid. The installed version checked for this prototype is **1.7.1**.
+2. In Pomotroid, open **Settings > Advanced > WebSocket Server** and enable it. Leave its port at **1314**, or note your custom port. This lets another program on this computer read timer state.
+3. In VS Code, open the PomoBar folder, then choose **Terminal > New Terminal**. In PowerShell, run:
+
+   ```powershell
+   dotnet run --project .\PomoBar.Console\PomoBar.Console.csproj
+   ```
+
+   Run this command from the project root (the folder containing this README). `dotnet run` builds the C# files and starts the console app. No extra NuGet packages are needed.
+
+4. You should see a connection message followed by lines such as:
+
+   ```text
+   work | running | Remaining: 24:59
+   ```
+
+   This is an example, not a recorded reading from your timer. Try starting, pausing, resuming, and resetting Pomotroid. Check that remaining time matches its display within about one second, stays still when paused, and returns to the session duration after reset. Check a break session too.
+5. Press **Ctrl+C** in the terminal to stop the console app. Pomotroid keeps running.
+
+For a custom port, for example 1414:
+
+```powershell
+dotnet run --project .\PomoBar.Console\PomoBar.Console.csproj -- 1414
+```
+
+The `--` passes the port to our app rather than to `dotnet`. The app always connects to `127.0.0.1` (this computer). It sends only `getState` requests; it does not start, pause, reset, or change Pomotroid.
+
+If the connection fails, check that Pomotroid is open, its WebSocket server is enabled, and the ports match. If your Pomotroid has no such setting, check its version: older releases may not offer this API. A connection failure, five-second timeout, or invalid timer reply ends the app with an explanation; run the command again after fixing the problem. Closing Pomotroid should produce a connection-lost message, not a continuing countdown. Automatic reconnection is deliberately left for a later step.
+
+### How the files work
+
+- `PomoBar.Console/PomoBar.Console.csproj` is the project recipe: build a console executable targeting .NET 10, with nullable-reference checks enabled. It has no external package dependencies.
+- `PomoBar.Console/Program.cs` is the entry point. It connects with .NET's `ClientWebSocket`, sends `{"type":"getState"}` once per second, reads a complete JSON reply, and prints the state. It handles Ctrl+C, connection errors, timeouts, and invalid replies. `await` lets it wait for messages without blocking a thread.
+- `PomoBar.Console/TimerState.cs` describes the fields we read from JSON. The attributes map Pomotroid's names (such as `elapsed_secs`) to C# names (such as `ElapsedSeconds`). Remaining seconds are total minus elapsed, clamped at zero; the display uses minutes and seconds. For durations over an hour, minutes can exceed 59.
+
+Building also generates `bin/` (compiled app) and `obj/` (intermediate build files) inside the console folder. Git ignores both; you do not need to edit them.
+
+### Connection contract and checks
+
+The [Pomotroid 1.7.1 WebSocket implementation](https://github.com/Splode/pomotroid/blob/v1.7.1/src-tauri/src/websocket/mod.rs) registers **`/ws`**, so this prototype uses `ws://127.0.0.1:1314/ws`. The general README omits that path. A reply is an object with `type: "state"` and a `payload` containing `elapsed_secs`, `total_secs`, `is_running`, `is_paused`, and `round_type`. Times are whole seconds. Extra fields are ignored; required fields must be present and valid.
+
+The server broadcasts changes, but does not broadcast a continuous countdown. We request fresh state once per second and skip unrelated broadcast messages while waiting for a state reply. We do not invent a local countdown between replies. Messages can span multiple WebSocket frames; the reader assembles them before parsing, with a 64 KB limit.
+
+Verified locally: .NET 10 build with zero warnings/errors, plus nine temporary local-server checks covering repeated requests, unrelated events, fragmented replies, paused/clamped time, zero duration, invalid replies, timeout, invalid port, and connection refusal. The test harness is under ignored `obj/` build output, not part of the app.
+
+The user confirmed that the initial console prototype works against their Pomotroid and authorized committing and pushing this stage. Specific unreported manual checks should not be assumed to have passed.
 
 ## Goals
 
@@ -25,7 +74,7 @@ Checked on this computer during initial setup:
 | WPF templates | .NET 10 WPF project-template package present |
 | Git | 2.56.1.windows.2 installed; author name and email already configured |
 
-`dotnet --info` encountered a service-manager access restriction in the assistant's sandbox. `dotnet new list wpf` encountered a user-profile write restriction there. SDK/runtime listing and direct inspection confirmed the components above, but a build has not been tested because no application has been created. These restrictions do not by themselves show a broken installation. No dependencies were installed.
+Initial setup encountered sandbox restrictions with `dotnet --info` and WPF template listing. The console prototype is a separate build check; no WPF application has been built yet. No external packages were added.
 
 Useful commands to try in your own PowerShell terminal:
 
@@ -52,7 +101,7 @@ Start with one application project. The following are responsibilities to introd
 
 Data flows from Pomotroid to timer state to display logic to the WPF view. The AppBar service handles placement separately. Start with sample timer data so the display can be learned and checked independently of integration.
 
-The current [Pomotroid README](https://github.com/Splode/pomotroid#websocket-api) documents an optional WebSocket server, disabled by default, enabled under Settings > Advanced > WebSocket Server. It describes `getState`, state/round-change messages, and a default address of `ws://127.0.0.1:1314`. This is promising, but support must be checked against the user's installed Pomotroid version. Update frequency and pause/reset behavior must be verified before deciding how to request or interpolate state. Do not assume round-change events provide a continuous countdown. If the installed release lacks this interface, pause integration and investigate compatible releases rather than modify Pomotroid.
+The console prototype above explores the optional WebSocket API before GUI work. Live pause/reset and round-transition behavior still needs your manual check. If a different installed release lacks this interface, investigate compatibility rather than modifying Pomotroid.
 
 Windows' [AppBar documentation](https://learn.microsoft.com/en-us/windows/win32/shell/application-desktop-toolbars) explains how an app reserves desktop space and shares an edge with the taskbar. This will require more care than setting a window to stay on top. Fullscreen, scaling, auto-hide, and display changes need explicit testing.
 
@@ -81,7 +130,9 @@ GitHub provides a copy of pushed history so earlier versions can be recovered. I
 ## Files
 
 - `README.md`: project introduction, environment findings, architecture, and local Git guidance.
+- `PomoBar.Console/`: the .NET 10 console prototype described above.
 - `ROADMAP.md`: small milestones, learning goals, and completion checks.
+- `AGENTS.md`: persistent instructions for coding agents, including beginner-friendly explanations, milestone scope, testing honesty, and permission before commits or uploads.
 - `.gitignore`: tells Git to leave generated build output, editor caches, and local settings out of future commits. It does not delete files or protect files already tracked by Git.
 - `.git/`: Git's internal history and configuration directory, generated by `git init`. Let Git manage its contents.
 

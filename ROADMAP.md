@@ -1,8 +1,21 @@
 # PomoBar roadmap
 
-Work through one milestone at a time. For each one: explain the new concepts, make the smallest useful change, check it, review the diff, and save a local Git commit. The application has not been created yet.
+Work through one milestone at a time: explain the new concepts, make the smallest useful change, check it, and review the diff. Save a Git commit only after the user has tested and approved the current step. A console prototype now comes before the WPF milestones below.
 
-## 0. Prepare the workspace (current step)
+## Completed: initial console timer reader
+
+- [x] Identify the installed Pomotroid version (1.7.1) and inspect that version's WebSocket implementation.
+- [x] Create a .NET 10 console reader using built-in WebSocket and JSON support.
+- [x] Document the `/ws` endpoint, second-based fields, polling, and how to run it.
+- [ ] User: enable the WebSocket server and compare start, pause, resume, reset, and break readings with Pomotroid.
+- [ ] User: check connection loss by closing Pomotroid, then rerun the reader after reopening it.
+- [x] User confirmed the console reader works and authorized committing and pushing this stage.
+
+The user confirmed the prototype overall; individual manual scenarios above remain unchecked unless specifically reported.
+
+No GUI or AppBar behavior in this step. The later milestones remain plans.
+
+## 0. Prepare the workspace
 
 - [x] Check .NET 10 SDK, Windows Desktop runtime, reference pack, and WPF template package presence.
 - [x] Check Git availability and existing author configuration.
@@ -49,8 +62,8 @@ Done when: sample state changes update the display without mixing connection cod
 
 ## 4. Confirm Pomotroid integration feasibility
 
-- [ ] Identify the installed Pomotroid version and compare its documentation with the current repository.
-- [ ] Confirm that version offers the optional local WebSocket server.
+- [x] Identify the installed Pomotroid version and compare its documentation with the version's source.
+- [x] Confirm that version offers the optional local WebSocket server.
 - [ ] Enable the supported setting and inspect actual state responses without modifying Pomotroid.
 - [ ] Check message structure, update frequency, time units, and start/pause/reset/round-transition behavior.
 - [ ] Record the connection contract and decide how often fresh state is needed.
