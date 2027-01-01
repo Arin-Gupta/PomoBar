@@ -40,12 +40,13 @@ dotnet run --project .\PomoBar.Console\PomoBar.Console.csproj -- 1414
 
 The `--` passes the port to our app rather than to `dotnet`. The app always connects to `127.0.0.1` (this computer). It sends only `getState` requests; it does not start, pause, reset, or change Pomotroid.
 
-If the connection fails, check that Pomotroid is open, its WebSocket server is enabled, and the ports match. If your Pomotroid has no such setting, check its version: older releases may not offer this API. A connection failure, five-second timeout, or invalid timer reply ends the app with an explanation; run the command again after fixing the problem. Closing Pomotroid should produce a connection-lost message, not a continuing countdown. Automatic reconnection is deliberately left for a later step.
+If the connection fails, check that Pomotroid is open, its WebSocket server is enabled, and the ports match. If your Pomotroid has no such setting, check its version: older releases may not offer this API. A connection failure, five-second timeout, or invalid timer reply shows `Connection: Unavailable` and an explanation. Earlier readings in terminal history are no longer live. The app disposes the old connection, waits three seconds, and tries again automatically. You can start PomoBar before Pomotroid or close and reopen Pomotroid without restarting PomoBar. Press Ctrl+C to stop, including while it is waiting to reconnect.
 
 ### How the files work
 
 - `PomoBar.Console/PomoBar.Console.csproj` is the project recipe: build a console executable targeting .NET 10, with nullable-reference checks enabled. It has no external package dependencies.
-- `PomoBar.Console/Program.cs` is the entry point. It asks the client for a fresh state once per second and prints the display. It handles Ctrl+C and shows connection/protocol errors. `await` lets it wait for an operation without blocking a thread; a cancellation token is a stop signal passed to those operations.
+- `PomoBar.Console/Program.cs` is the entry point. It starts the monitor and prints fresh readings or unavailable messages. It handles Ctrl+C. `await` lets it wait for an operation without blocking a thread; a cancellation token is a stop signal passed to those operations.
+- `PomoBar.Console/PomotroidMonitor.cs` manages the read/retry loop. It creates a fresh client for each attempt, polls once per second while connected, and waits three seconds after a failure. `Action<T>` is a callback: a method supplied by the caller to receive each reading or connection problem. It has no console or WPF dependencies; a future WPF caller must arrange its UI updates on the UI thread.
 - `PomoBar.Console/PomotroidClient.cs` owns .NET's `ClientWebSocket`, sends `{"type":"getState"}`, reads complete messages, and parses replies. It has no console or WPF code. A future WPF app can use the same `ConnectAsync` and `GetStateAsync` operations; call one operation at a time. `IAsyncDisposable` and `await using` mean the connection gets cleaned up when its owner finishes, including after errors.
 - `PomoBar.Console/ConsoleDisplay.cs` formats a snapshot into the labeled text block. Keeping formatting separate means a future GUI can display the same data differently.
 - `PomoBar.Console/TimerState.cs` describes the fields we read from JSON. The attributes map Pomotroid's names (such as `elapsed_secs`) to C# names (such as `ElapsedSeconds`). Remaining seconds are total minus elapsed, clamped at zero; the display uses minutes and seconds. For durations over an hour, minutes can exceed 59.
@@ -64,7 +65,7 @@ Manual checks for this new display:
 - Check `Work`, `Short Break`, and `Long Break`, plus `Running`, `Paused`, and `Stopped`.
 - During the first work round, the completed/skipped count should be 0. After that work finishes or is skipped into a break, it should be 1. The next work round should keep that count at 1.
 - After a long break, the cycle round should restart at 1 while the completed/skipped session count continues. A full sequence reset should return that count to 0.
-- Close Pomotroid: the app should report disconnection and stop producing live readings. Reopen Pomotroid and rerun the command. Press Ctrl+C to check shutdown without stopping Pomotroid.
+- Close Pomotroid: the app should report unavailable and stop producing live readings. Reopen Pomotroid and wait for the next automatic connection attempt. Press Ctrl+C to check shutdown without stopping Pomotroid.
 
 ### Connection contract and checks
 
@@ -155,6 +156,8 @@ GitHub provides a copy of pushed history so earlier versions can be recovered. I
 - `README.md`: project introduction, environment findings, architecture, and local Git guidance.
 - `PomoBar.Console/`: the .NET 10 console prototype described above.
 - `ROADMAP.md`: small milestones, learning goals, and completion checks.
+- `DEVELOPMENT_GUIDE.md`: the supplied development prompts, current stage mapping, and Objective 1 scope corrections. Follow its milestone order one stage at a time.
+- `VISION.md`: long-term objectives and scope boundaries.
 - `AGENTS.md`: persistent instructions for coding agents, including beginner-friendly explanations, milestone scope, testing honesty, and permission before commits or uploads.
 - `.gitignore`: tells Git to leave generated build output, editor caches, and local settings out of future commits. It does not delete files or protect files already tracked by Git.
 - `.git/`: Git's internal history and configuration directory, generated by `git init`. Let Git manage its contents.
@@ -166,3 +169,33 @@ See [ROADMAP.md](ROADMAP.md) for the next steps. No Pomotroid source has been co
 - [Pomotroid repository](https://github.com/Splode/pomotroid)
 - [Microsoft WPF overview](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/)
 - [Windows AppBar guide](https://learn.microsoft.com/en-us/windows/win32/shell/application-desktop-toolbars)
+
+## Reliability stage: user-confirmed
+
+The current stage is milestone 4 in [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md). No WPF window has been added. Automatic recovery uses the existing five-second operation timeout and a three-second retry delay. Invalid or incompatible replies also trigger retries with an explanation; retries cannot fix an incompatible protocol or incorrect port. Unknown session types are rejected rather than displayed as a valid live reading.
+
+`async` and `await` allow operations such as waiting for a reply or retry delay to pause the method without tying up a thread. The cancellation token carries the Ctrl+C stop signal through connections, reads, and delays. `try`/`catch` handles expected failures; `await using` releases each connection before another is created. The monitor never creates its own countdown: every displayed reading comes from Pomotroid. Zero durations already produce `00:00`; elapsed values beyond the total clamp to zero. There is no progress division yet, so this stage introduces no division-by-zero path.
+
+Manual verification (run from the project root):
+
+```powershell
+dotnet run --project .\PomoBar.Console\PomoBar.Console.csproj
+```
+
+1. Start PomoBar while Pomotroid is closed. Expect unavailable and a retry message approximately every three seconds (a non-responsive connection can add the five-second timeout).
+2. Open Pomotroid with its WebSocket server enabled. Without restarting PomoBar, expect fresh readings on the next successful attempt.
+3. Start, pause, resume, and restart a session. Compare time with Pomotroid within about one second. Paused time should stay still; restart should restore the duration.
+4. Advance through work, short break, long break, and the next work cycle. Compare session, status, round, and completed/skipped count. A full sequence reset should clear the count.
+5. Close Pomotroid while readings are appearing. Within the next poll or five-second timeout, expect unavailable and no new live readings. Reopen it and verify automatic recovery. Repeat once.
+6. Press Ctrl+C while connected, then rerun and press it during a retry delay. Both should print `Stopped.` and exit without affecting Pomotroid. Also try shutdown while a connection is still pending.
+7. Run with `-- 1414` (assuming nothing is serving that port). Expect retries and a port reminder. Ctrl+C, then rerun on the correct port. Run with `-- 0`: expect usage help and immediate exit.
+
+Terminal output is an append-only history; old timer blocks remain visible, but unavailable messages explicitly mark them as historical. This is still a console prototype. The user confirmed live recovery works.
+
+Verification for the reliability implementation: `dotnet build PomoBar.Console/PomoBar.Console.csproj --no-restore` succeeded with zero warnings and zero errors. A temporary simulated-server harness was created under ignored `PomoBar.Console/obj/ReliabilityChecks/` to exercise unavailable startup, disconnect/malformed/timeout recovery, retry delays, timer transitions, invalid snapshots, and cancellation. Execution was blocked before any check ran by Windows Application Control (`0x800711C7`, loading the compiled PomoBar.Console assembly), including a run outside the sandbox. No simulated checks or live Pomotroid recovery checks are claimed as passed for this stage. The harness is local build output, will not be committed, and is not a permanent test suite. On this machine, if application execution is permitted, it can be run with:
+
+```powershell
+dotnet run --project .\PomoBar.Console\obj\ReliabilityChecks\ReliabilityChecks.csproj
+```
+
+If the regular app command also reports an Application Control error, retain that error for troubleshooting; runtime verification remains blocked until the machine allows the built app to run.

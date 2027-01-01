@@ -49,8 +49,8 @@ public sealed class PomotroidClient : IAsyncDisposable
 
             var state = payload.Deserialize<TimerState>()
                 ?? throw new InvalidDataException("The timer state was null.");
-            if (string.IsNullOrWhiteSpace(state.RoundType))
-                throw new InvalidDataException("The timer state has no round type.");
+            if (state.RoundType is not ("work" or "short-break" or "long-break"))
+                throw new InvalidDataException("The timer state has an unsupported round type.");
             return state;
         }
     }

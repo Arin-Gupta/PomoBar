@@ -10,12 +10,12 @@ Keep communication separate from presentation so WPF can reuse it. Keep Pomotroi
 
 ## Validation and outstanding issues
 
-Prior build and 14 local-server checks passed; the user subsequently confirmed live functionality. Detailed evidence is in the README. No application tests were rerun for this documentation-only closeout.
+For the original console v0.1, the prior build and 14 local-server checks passed and the user subsequently confirmed live functionality. For the current reliability changes, the .NET build passed with zero warnings/errors, but Windows Application Control blocked execution of the new simulated-server harness before any checks ran. The user confirmed live recovery works after switching Smart App Control off. Detailed evidence and manual steps are in README.md.
 
-No known application bugs have been reported. Individual manual scenarios were not separately confirmed. The temporary checks live under ignored `obj/SmokeChecks` and will not exist in a fresh clone; a persistent regression suite remains future work. Reconnection and Windows GUI behavior remain unimplemented.
+No known application bugs have been reported. Individual manual scenarios were not separately confirmed. The temporary checks live under ignored `obj/SmokeChecks` and will not exist in a fresh clone; a persistent regression suite remains future work. Reconnection has now been implemented in the working tree and is user-confirmed. Windows GUI behavior remains unimplemented.
 
 ## Exact next task
 
-Complete roadmap milestone 1: confirm VS Code's WPF workflow, create a separate `PomoBar.Wpf` project targeting `net10.0-windows`, explain its generated files, then build and open/close a plain window. Preserve the working console app. Do not connect the window to Pomotroid or add a progress bar, AppBar positioning, or startup behavior yet.
+Follow DEVELOPMENT_GUIDE.md milestone 4: verify the reliability changes using README.md's checklist. The guide supersedes the previous WPF-first order. Do not mark this stage complete until the user confirms. No commit, push, or publication is authorised. After confirmation, proceed to guide milestone 5 in small WPF steps.
 
-Relevant existing files: `PomoBar.Console/PomoBar.Console.csproj`, `PomotroidClient.cs`, and `TimerState.cs` in that same folder. Consult these for later integration; no extraction or refactor is needed for the plain-window task.
+Relevant files: `PomoBar.Console/PomotroidMonitor.cs` now owns recovery and polling; `PomotroidClient.cs` handles one connection; `TimerState.cs` holds readings; `Program.cs` prints callback updates. DEVELOPMENT_GUIDE.md preserves the supplied prompts with current stage and scope corrections. A temporary harness under ignored `PomoBar.Console/obj/ReliabilityChecks/` is not part of the tracked app or a permanent test suite.

@@ -2,11 +2,15 @@
 
 Work through one milestone at a time: explain the new concepts, make the smallest useful change, check it, and review the diff. Save a Git commit only after the user has tested and approved the current step. A console prototype now comes before the WPF milestones below.
 
+This roadmap focuses on delivering Objective 1: the independent Windows progress bar for Pomotroid. See [VISION.md](VISION.md) for the full objective and subsequent objectives; those future objectives do not expand the current milestone.
+
 ## Session closeout and next task
 
 Console v0.1 is complete and user-confirmed at implementation commit `06f654d`. See [HANDOFF.md](HANDOFF.md) for the concise resume point, validation limits, and outstanding issues; the README retains detailed technical decisions and run instructions.
 
-Next: milestone 1 only. Confirm VS Code's WPF workflow, create a separate `PomoBar.Wpf` project targeting `net10.0-windows`, explain its generated files, and build and manually open/close a plain window. Keep the console app working. Live timer integration, progress controls, AppBar positioning, and startup behavior are outside this next task.
+The supplied [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md) now sets the delivery order. Its milestones 1–3 are complete; current work is guide milestone 4, connection reliability, user-confirmed. This supersedes the previous next task of opening a plain WPF window. The original numbered tasks below remain smaller implementation checkpoints, not the guide's milestone numbers.
+
+After the user confirms reliability, proceed to guide milestone 5 in small WPF steps: begin with the plain-window checkpoint below, then sample display/binding and live integration. Do not start GUI work during reliability verification.
 
 ## Completed: initial console timer reader
 
@@ -132,3 +136,15 @@ Done when: supported configurations are explicit and tested, and unsupported cas
 Learn: debug versus release builds, distribution choices, and release notes.
 
 Done when: you can use a local build and explain how its main parts work. The source repository is already backed up privately on GitHub; distributing application releases is a separate future decision.
+
+## Guide milestone 4: connection reliability — user-confirmed
+
+Implemented: a reusable monitor that replaces failed connections, retries after three seconds, reports unavailable time, and respects cancellation during polling and retry delays. Existing work/break labels, reset handling, required-field validation, timeout, message size limit, and clamped remaining time are preserved; unsupported round types are now rejected.
+
+- [ ] User: start PomoBar before Pomotroid, then open Pomotroid and confirm recovery.
+- [ ] User: close/reopen Pomotroid repeatedly without restarting PomoBar.
+- [ ] User: verify pause/resume/restart, work/break changes, cycle counts, and full reset.
+- [ ] User: verify Ctrl+C while connected, connecting, and waiting to retry.
+- [x] User confirms this stage is complete. No commit or push is authorised by this checklist.
+
+Use the reliability checklist in README.md. Build and simulated-server results are recorded there after execution; they do not replace testing with the installed Pomotroid. Theme matching and launching alongside Pomotroid remain planned Objective 1 checkpoints in the guide before calling the objective complete.
