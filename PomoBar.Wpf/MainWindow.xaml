@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:PomoBar.Wpf"
         Title="PomoBar" Width="620" Height="18" Left="0" Top="0"
         WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="True" ShowActivated="False"
-        Background="{DynamicResource BarBackground}" Foreground="{DynamicResource BarText}"
+        Background="{Binding BackgroundColour}" Foreground="{Binding TextColour}"
         FontFamily="{DynamicResource UiFont}"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
     <Window.Resources>
@@ -16,7 +16,8 @@
     </Window.Resources>
     <Grid>
         <Grid.ContextMenu>
-            <ContextMenu><MenuItem Header="Exit PomoBar" Click="Exit_Click" /></ContextMenu>
+            <ContextMenu><MenuItem Header="Exit PomoBar" Click="Exit_Click" />
+                <MenuItem Header="Settings…" Click="Settings_Click" /></ContextMenu>
         </Grid.ContextMenu>
         <Grid.ToolTip>
             <StackPanel>
@@ -29,7 +30,7 @@
         </Grid.ToolTip>
         <local:RemainingProgressBar x:Name="TimerProgress" Minimum="0" Maximum="1"
                      Reading="{Binding Progress, Mode=OneWay}"
-                     Foreground="{Binding SessionColour}" Background="{StaticResource BarTrack}"
+                     Foreground="{Binding SessionColour}" Background="{Binding TrackColour}"
                      Opacity="{Binding ProgressOpacity}"
                      AutomationProperties.Name="Fraction of session time remaining">
             <ProgressBar.Template>
@@ -42,7 +43,10 @@
                 </ControlTemplate>
             </ProgressBar.Template>
         </local:RemainingProgressBar>
-        <Border Background="{StaticResource BarBackground}" HorizontalAlignment="Right" Padding="8,0">
+        <Border Background="{Binding BackgroundColour}" HorizontalAlignment="Right" Padding="8,0">
+            <Border.Style><Style TargetType="Border"><Style.Triggers>
+                <DataTrigger Binding="{Binding ShowTime}" Value="False"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+            </Style.Triggers></Style></Border.Style>
             <TextBlock Text="{Binding TimeLabel}" VerticalAlignment="Center" FontSize="11"
                        FontFamily="{StaticResource TimerFont}"
                        AutomationProperties.Name="Remaining session time" />

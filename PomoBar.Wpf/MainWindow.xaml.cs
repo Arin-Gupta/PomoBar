@@ -12,15 +12,32 @@ public partial class MainWindow : Window
     private bool allowClose;
     private readonly bool dock;
     private AppBarService? appBar;
-    public TimerViewModel Timer { get; } = new();
+    internal AppBarNative.Rect? DockBounds => appBar?.ReservedBounds;
+    private readonly AppSettings settings;
+    private readonly string? device;
+    private readonly Action? exit;
+    private bool hostClosing;
+    internal void CloseStrip() { hostClosing = true; Close(); }
+    public event Action? SettingsRequested;
+    public TimerViewModel Timer { get; }
 
-    public MainWindow(int port = 1314, bool dock = true)
+    public MainWindow(int port = 1314, bool dock = true, TimerViewModel? sharedTimer = null,
+        AppSettings? settings = null, string? device = null, Action? exit = null)
     {
         InitializeComponent();
+        this.settings = settings ?? new AppSettings();
+        this.device = device;
+        this.exit = exit;
+        Timer = sharedTimer ?? new TimerViewModel();
+        Height = this.settings.Height;
+        ShowInTaskbar = sharedTimer is null;
         DataContext = Timer;
         this.dock = dock;
         monitor = new PomotroidMonitor(port);
-        Loaded += (_, _) => monitoring = MonitorAsync();
+        // WPF may clamp its initial secondary-monitor position into the work area
+        // after SourceInitialized. Restore the reserved rectangle after startup layout.
+        Loaded += (_, _) => appBar?.RefreshPosition();
+        if (sharedTimer is null) Loaded += (_, _) => monitoring = MonitorAsync();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -31,11 +48,12 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(error.Message, "PomoBar — docking stopped", MessageBoxButton.OK, MessageBoxImage.Warning);
             Close();
-        });
+        }, settings, device);
         appBar.Start();
     }
 
-    private void Exit_Click(object sender, RoutedEventArgs e) => Close();
+    private void Exit_Click(object sender, RoutedEventArgs e) { if (exit is null) Close(); else exit(); }
+    private void Settings_Click(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke();
 
     private async Task MonitorAsync()
     {
@@ -60,6 +78,11 @@ public partial class MainWindow : Window
         base.OnClosing(e);
         if (allowClose) return;
         e.Cancel = true;
+        if (!hostClosing && exit is not null)
+        {
+            _ = Dispatcher.BeginInvoke(exit);
+            return;
+        }
         if (closing) return;
         closing = true;
         appBar?.Dispose(); // Release desktop space before waiting for network cleanup.

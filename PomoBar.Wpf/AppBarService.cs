@@ -19,13 +19,18 @@ internal sealed class AppBarService : IDisposable
     private readonly uint callback, taskbarCreated;
     private bool registered, disposed, positioning, updateQueued, fullscreen;
     private Rect? reserved;
+    private readonly AppSettings settings;
+    private readonly string? displayDevice;
 
     internal Rect? ReservedBounds => reserved;
     internal bool IsRegistered => registered;
+    internal void RefreshPosition() => QueuePosition();
 
-    internal AppBarService(Window window, Action<Exception> onFailure)
+    internal AppBarService(Window window, Action<Exception> onFailure, AppSettings? settings = null, string? displayDevice = null)
     {
         this.window = window;
+        this.settings = settings ?? new AppSettings();
+        this.displayDevice = displayDevice;
         this.onFailure = onFailure;
         handle = new WindowInteropHelper(window).EnsureHandle();
         source = HwndSource.FromHwnd(handle) ?? throw new InvalidOperationException("No native window source.");
@@ -74,12 +79,15 @@ internal sealed class AppBarService : IDisposable
         {
             ValidateTaskbar();
             var data = Data(handle);
-            data.Edge = Bottom;
-            data.Bounds = PrimaryMonitor().Monitor;
-            int height = HeightPixels(GetDpiForWindow(handle));
-            data.Bounds.Top = data.Bounds.Bottom - height;
+            data.Edge = settings.Edge == DockEdge.Bottom ? Bottom : 1u;
+            data.Bounds = DisplayCatalog.Bounds(displayDevice);
+            int height = Math.Max(1, (int)Math.Round(settings.Height * GetDpiForWindow(handle) / 96.0,
+                MidpointRounding.AwayFromZero));
+            if (data.Edge == Bottom) data.Bounds.Top = data.Bounds.Bottom - height;
+            else data.Bounds.Bottom = data.Bounds.Top + height;
             SHAppBarMessage(QueryPos, ref data);
-            data.Bounds.Top = data.Bounds.Bottom - height;
+            if (data.Edge == Bottom) data.Bounds.Top = data.Bounds.Bottom - height;
+            else data.Bounds.Bottom = data.Bounds.Top + height;
             if (data.Bounds.Width <= 0 || data.Bounds.Height <= 0)
                 throw new InvalidOperationException("Windows returned no available desktop strip.");
             if (reserved is null || !reserved.Value.Equals(data.Bounds))
@@ -89,16 +97,26 @@ internal sealed class AppBarService : IDisposable
             }
             var bounds = reserved.Value;
             if (!GetWindowRect(handle, out var actual) || !actual.Equals(bounds))
+            {
                 if (!SetWindowPos(handle, fullscreen ? BottomWindow : Topmost,
                     bounds.Left, bounds.Top, bounds.Width, bounds.Height, NoActivate))
                     throw new Win32Exception(Marshal.GetLastWin32Error());
+                // WPF can issue temporary move/size messages while accepting a DPI change.
+                // Tell the shell only about the final approved rectangle.
+                if (GetWindowRect(handle, out var placed) && placed.Equals(bounds))
+                {
+                    var changed = Data(handle);
+                    SHAppBarMessage(WindowPosChanged, ref changed);
+                }
+            }
         }
         finally { positioning = false; }
     }
 
     private void QueuePosition()
     {
-        if (disposed || positioning || updateQueued) return;
+        // Defer, rather than lose, a DPI notification arriving during native placement.
+        if (disposed || updateQueued) return;
         updateQueued = true;
         _ = window.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
         {
@@ -112,6 +130,21 @@ internal sealed class AppBarService : IDisposable
     private nint WindowMessage(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
     {
         if (disposed) return 0;
+        if (message == 0x0046 && registered && reserved is Rect approved && lParam != 0)
+        {
+            // WM_WINDOWPOSCHANGING: this is a shell-reserved toolbar, not a normal
+            // window to clamp inside the reduced work area (especially across DPIs).
+            var proposed = Marshal.PtrToStructure<WindowPosition>(lParam);
+            if ((proposed.Flags & (NoMove | NoSize)) != (NoMove | NoSize))
+            {
+                proposed.X = approved.Left; proposed.Y = approved.Top;
+                proposed.Width = approved.Width; proposed.Height = approved.Height;
+                proposed.Flags &= ~(NoMove | NoSize);
+                Marshal.StructureToPtr(proposed, lParam, false);
+                handled = true;
+                return 0;
+            }
+        }
         // A desktop reservation must not leave an invisible hole when taskbar controls
         // try to minimize/maximize/move it. Explicit Exit still follows WM_CLOSE.
         if (message == 0x0112 && ((long)wParam & 0xFFF0) is 0xF000 or 0xF010 or 0xF020 or 0xF030)
@@ -149,8 +182,8 @@ internal sealed class AppBarService : IDisposable
         {
             var data = Data(handle);
             data.Parameter = wParam;
-            SHAppBarMessage(message == 0x0006 ? Activate : WindowPosChanged, ref data);
-            if (message == 0x0047) QueuePosition();
+            if (message == 0x0006) SHAppBarMessage(Activate, ref data);
+            else QueuePosition();
         }
         else if (message == 0x0002) Dispose(); // WM_DESTROY fallback
         return 0; // Let WPF process DPI and all other ordinary window messages too.

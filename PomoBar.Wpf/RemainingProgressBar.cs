@@ -26,7 +26,7 @@ public sealed class RemainingProgressBar : ProgressBar
         // Remove any old animation first. The underlying Value always holds the true target.
         bar.BeginAnimation(ValueProperty, null);
         bar.Value = target;
-        if (!reading.Animate || !SystemParameters.ClientAreaAnimation || from <= target ||
+        if (!reading.Animate || !SystemParameters.ClientAreaAnimation || from == target ||
             target is 0 or 0.5 or 1)
             return;
 

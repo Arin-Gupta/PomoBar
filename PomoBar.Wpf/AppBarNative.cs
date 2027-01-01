@@ -24,6 +24,14 @@ internal static class AppBarNative
     internal struct Point { public int X, Y; }
 
     [StructLayout(LayoutKind.Sequential)]
+    internal struct WindowPosition
+    {
+        public nint Window, After;
+        public int X, Y, Width, Height;
+        public uint Flags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     internal struct AppBarData
     {
         public uint Size;

@@ -23,6 +23,17 @@ internal static class Program
         try
         {
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            if (args.Contains("--phase3-docking"))
+            {
+                Phase3DockingChecks.Run(Check, Pump); app.Shutdown();
+                Console.WriteLine($"ALL {passed} PHASE 3 DOCKING CHECKS PASSED"); return 0;
+            }
+            if (args.Contains("--phase3"))
+            {
+                Phase3Checks.Run(Check, Pump);
+                app.Shutdown();
+                Console.WriteLine($"ALL {passed} PHASE 3 CHECKS PASSED"); return 0;
+            }
             if (args.Contains("--settings"))
             {
                 SettingsChecks.Run(Check);
@@ -98,7 +109,8 @@ internal static class Program
             Check(!model.Progress.Animate && model.Progress.Fraction == 0, "finished boundary snaps");
 
             // Open a real WPF window and exercise its bindings and template layout.
-            var window = new MainWindow(65534, dock: false);
+            // Controlled rendering states must not race a real connection-refused callback.
+            var window = new MainWindow(65534, dock: false, sharedTimer: new TimerViewModel());
             window.Show();
             Pump(30);
             var bar = (ProgressBar)window.FindName("TimerProgress");
@@ -163,7 +175,7 @@ internal static class Program
             ((MenuItem)stripRoot.ContextMenu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             var timeout = Stopwatch.StartNew();
             while (window.IsVisible && timeout.Elapsed < TimeSpan.FromSeconds(7)) Pump(30);
-            Check(!window.IsVisible, "window closes while connection pending");
+            Check(!window.IsVisible, "controlled render window closes cleanly");
             IntegrationCheck();
             app.Shutdown();
             Console.WriteLine($"ALL {passed} WPF CHECKS PASSED");

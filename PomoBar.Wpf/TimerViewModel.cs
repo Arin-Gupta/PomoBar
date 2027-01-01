@@ -6,6 +6,28 @@ namespace PomoBar.Wpf;
 public sealed class TimerViewModel : INotifyPropertyChanged
 {
     private TimerState? previous;
+    private TimerState? latest;
+    private AppSettings settings = new();
+    public bool IsConnected => Connection == "Connected";
+    public bool ShowTime => settings.ShowTime;
+    public string BackgroundColour => settings.BackgroundColour;
+    public string TrackColour => settings.BackgroundColour == PomotroidPalette.Background
+        ? PomotroidPalette.Track : settings.BackgroundColour;
+    public string TextColour
+    {
+        get
+        {
+            var colour = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(settings.BackgroundColour);
+            return (0.299 * colour.R + 0.587 * colour.G + 0.114 * colour.B) > 150 ? "#111111" : PomotroidPalette.Foreground;
+        }
+    }
+
+    public void Configure(AppSettings value)
+    {
+        value.Validate(); settings = value; previous = null;
+        if (latest is not null) Apply(latest);
+        else PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+    }
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string Session { get; private set; } = "Waiting for Pomotroid";
@@ -32,9 +54,9 @@ public sealed class TimerViewModel : INotifyPropertyChanged
         };
         SessionColour = state.RoundType switch
         {
-            "work" => PomotroidPalette.Work,
-            "short-break" => PomotroidPalette.ShortBreak,
-            "long-break" => PomotroidPalette.LongBreak,
+            "work" => settings.WorkColour,
+            "short-break" => settings.ShortBreakColour,
+            "long-break" => settings.LongBreakColour,
             _ => PomotroidPalette.Muted
         };
         Remaining = $"{state.RemainingSeconds / 60:00}:{state.RemainingSeconds % 60:00}";
@@ -51,7 +73,9 @@ public sealed class TimerViewModel : INotifyPropertyChanged
             RemainingFraction is > 0 and < 1 && RemainingFraction != 0.5 &&
             previous.TotalSeconds > 0 &&
             previous.RemainingSeconds / (double)previous.TotalSeconds - RemainingFraction <= 0.05;
-        Progress = new ProgressUpdate(RemainingFraction, animate);
+        Progress = new ProgressUpdate(settings.Shrink || state.TotalSeconds == 0
+            ? RemainingFraction : 1 - RemainingFraction, animate);
+        latest = state;
         previous = state;
         Status = state.IsPaused ? "Paused" : state.IsRunning ? "Running" : "Stopped";
         Connection = "Connected";
@@ -66,6 +90,7 @@ public sealed class TimerViewModel : INotifyPropertyChanged
         RemainingFraction = 0;
         Progress = new ProgressUpdate(0, false);
         previous = null;
+        latest = null;
         Status = "Unavailable";
         Connection = "Unavailable — retrying";
         SessionColour = PomotroidPalette.Muted;

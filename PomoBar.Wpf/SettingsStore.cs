@@ -13,7 +13,8 @@ public sealed class SettingsStore
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
-        Converters = { new JsonStringEnumConverter<DockEdge>(allowIntegerValues: false) }
+        Converters = { new JsonStringEnumConverter<DockEdge>(allowIntegerValues: false),
+            new JsonStringEnumConverter<DisplayMode>(allowIntegerValues: false) }
     };
 
     public string FilePath { get; }
