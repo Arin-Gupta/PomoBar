@@ -3,7 +3,7 @@
 ## Run and exit
 
 ```powershell
-cd "C:\Users\aring\OneDrive\Documents\Coding Projects\PomoBar"
+# Run from the PomoBar repository root.
 dotnet run --project .\PomoBar.Wpf\PomoBar.Wpf.csproj
 ```
 

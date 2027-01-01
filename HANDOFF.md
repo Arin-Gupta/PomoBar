@@ -1,3 +1,8 @@
 # Resume point
 
-Read PHASE_3_HANDOFF.md for the current implementation and verification state. PHASE_3_GUIDE.md explains the new settings, tray, following and display behaviour. No push is authorised.
+Phase 3 is user-confirmed. Phase 4 stability work passed 203 checks and is committed
+locally. The user chose MIT. A standalone v1.0.0 package and documentation are complete;
+read ROADMAP.md and RELEASE_VALIDATION.md for the latest recorded state and use
+RELEASE_GUIDE.md for the publication steps. Never infer manual acceptance from
+passing automated tests. The user confirmed the packaged bar/tray/Settings/Exit checks.
+No push, tag, publication or visibility change is authorised.

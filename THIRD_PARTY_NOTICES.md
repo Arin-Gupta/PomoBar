@@ -11,3 +11,14 @@ Pomotroid 1.7.1 uses the Mona Sans and Mona Sans Mono variable webfonts in its s
 References:
 - https://github.com/Splode/pomotroid/blob/v1.7.1/src/app.css
 - https://github.com/Splode/pomotroid/blob/v1.7.1/static/themes/pomotroid.json
+
+## Bundled .NET runtime
+
+The self-contained Windows x64 release includes Microsoft.NETCore.App and
+Microsoft.WindowsDesktop.App runtime components. The packaging script copies the
+licence and third-party notices supplied with the exact restored runtime packs into
+`Notices/` inside the distribution. `BUILD_INFO.json` records their versions.
+These terms remain separate from PomoBar's MIT licence and must accompany
+redistributed packages. Pomotroid itself is not bundled.
+
+The fonts remain embedded; their licence is distributed at `Assets/Fonts/OFL.txt`.

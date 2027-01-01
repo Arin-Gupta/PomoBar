@@ -6,11 +6,22 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>PomoBar</Product>
+    <Authors>Arin Gupta</Authors>
+    <Description>Independent Windows desktop progress bar for Pomotroid.</Description>
+    <Copyright>Copyright (c) 2027 Arin Gupta</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Arin-Gupta/PomoBar</RepositoryUrl>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
     <Resource Include="Assets/Fonts/*.ttf" />
-    <None Update="Assets/Fonts/OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets/Fonts/OFL.txt" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <!-- Compile the existing connection files, without copying or rewriting them. -->
     <Compile Include="../PomoBar.Console/PomotroidClient.cs" Link="Shared/PomotroidClient.cs" />
     <Compile Include="../PomoBar.Console/PomotroidMonitor.cs" Link="Shared/PomotroidMonitor.cs" />

@@ -7,7 +7,7 @@
 Open PowerShell (VS Code is optional), then run:
 
 ```powershell
-cd "C:\Users\aring\OneDrive\Documents\Coding Projects\PomoBar"
+# Run from the PomoBar repository root.
 dotnet run --project .\PomoBar.Wpf\PomoBar.Wpf.csproj
 ```
 
