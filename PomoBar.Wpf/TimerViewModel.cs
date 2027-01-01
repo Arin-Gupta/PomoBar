@@ -5,6 +5,7 @@ namespace PomoBar.Wpf;
 // Properties describe the screen; PropertyChanged tells WPF to refresh its bindings.
 public sealed class TimerViewModel : INotifyPropertyChanged
 {
+    private TimerState? previous;
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string Session { get; private set; } = "Waiting for Pomotroid";
@@ -14,6 +15,7 @@ public sealed class TimerViewModel : INotifyPropertyChanged
     public string Details { get; private set; } = "Enable Pomotroid's WebSocket server to see live time.";
     public string SessionColour { get; private set; } = "#808080";
     public double RemainingFraction { get; private set; }
+    public ProgressUpdate Progress { get; private set; } = new(0, false);
 
     public void Apply(TimerState state)
     {
@@ -34,6 +36,19 @@ public sealed class TimerViewModel : INotifyPropertyChanged
         Remaining = $"{state.RemainingSeconds / 60:00}:{state.RemainingSeconds % 60:00}";
         RemainingFraction = state.TotalSeconds == 0 ? 0 :
             state.RemainingSeconds / (double)state.TotalSeconds;
+        // Smooth only ordinary small decreases within the same running round.
+        // Important state changes and exact boundaries must be visible immediately.
+        bool animate = previous is not null &&
+            previous.IsRunning && !previous.IsPaused && state.IsRunning && !state.IsPaused &&
+            previous.RoundType == state.RoundType && previous.TotalSeconds == state.TotalSeconds &&
+            previous.WorkRoundNumber == state.WorkRoundNumber && previous.SessionWorkCount == state.SessionWorkCount &&
+            state.ElapsedSeconds > previous.ElapsedSeconds &&
+            state.ElapsedSeconds - previous.ElapsedSeconds <= 5 &&
+            RemainingFraction is > 0 and < 1 && RemainingFraction != 0.5 &&
+            previous.TotalSeconds > 0 &&
+            previous.RemainingSeconds / (double)previous.TotalSeconds - RemainingFraction <= 0.05;
+        Progress = new ProgressUpdate(RemainingFraction, animate);
+        previous = state;
         Status = state.IsPaused ? "Paused" : state.IsRunning ? "Running" : "Stopped";
         Connection = "Connected";
         Details = $"Round {state.WorkRoundNumber}/{state.WorkRoundsTotal} · Pomotroid supplies the time";
@@ -45,6 +60,8 @@ public sealed class TimerViewModel : INotifyPropertyChanged
         Session = "Waiting for Pomotroid";
         Remaining = "--:--";
         RemainingFraction = 0;
+        Progress = new ProgressUpdate(0, false);
+        previous = null;
         Status = "Unavailable";
         Connection = "Unavailable — retrying";
         SessionColour = "#808080";
@@ -52,3 +69,6 @@ public sealed class TimerViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
     }
 }
+
+// One immutable update keeps the target and animation decision together in a binding.
+public sealed record ProgressUpdate(double Fraction, bool Animate);

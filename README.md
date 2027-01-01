@@ -98,7 +98,7 @@ Checked on this computer during initial setup:
 | WPF templates | .NET 10 WPF project-template package present |
 | Git | 2.56.1.windows.2 installed; author name and email already configured |
 
-Initial setup encountered sandbox restrictions with `dotnet --info` and WPF template listing. The console prototype is a separate build check; no WPF application has been built yet. No external packages were added.
+Initial setup encountered sandbox restrictions with `dotnet --info` and WPF template listing. The console prototype is a separate build check; the WPF build and real-window checks have now passed (see WPF_GUIDE.md). No external packages were added.
 
 Useful commands to try in your own PowerShell terminal:
 
@@ -172,7 +172,7 @@ See [ROADMAP.md](ROADMAP.md) for the next steps. No Pomotroid source has been co
 
 ## Reliability stage: user-confirmed
 
-The current stage is milestone 4 in [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md). A WPF window has since been implemented; see WPF_GUIDE.md. Automatic recovery uses the existing five-second operation timeout and a three-second retry delay. Invalid or incompatible replies also trigger retries with an explanation; retries cannot fix an incompatible protocol or incorrect port. Unknown session types are rejected rather than displayed as a valid live reading.
+The console reliability stage (guide milestone 4) is user-confirmed. Current work is the graphical stage (guide milestone 5). A WPF window has since been implemented; see WPF_GUIDE.md. Automatic recovery uses the existing five-second operation timeout and a three-second retry delay. Invalid or incompatible replies also trigger retries with an explanation; retries cannot fix an incompatible protocol or incorrect port. Unknown session types are rejected rather than displayed as a valid live reading.
 
 `async` and `await` allow operations such as waiting for a reply or retry delay to pause the method without tying up a thread. The cancellation token carries the Ctrl+C stop signal through connections, reads, and delays. `try`/`catch` handles expected failures; `await using` releases each connection before another is created. The monitor never creates its own countdown: every displayed reading comes from Pomotroid. Zero durations already produce `00:00`; elapsed values beyond the total clamp to zero. There is no progress division yet, so this stage introduces no division-by-zero path.
 
@@ -201,6 +201,10 @@ dotnet run --project .\PomoBar.Console\obj\ReliabilityChecks\ReliabilityChecks.c
 If the regular app command also reports an Application Control error, retain that error for troubleshooting; runtime verification remains blocked until the machine allows the built app to run.
 
 
-## Graphical interface — Prompt 5A
+## Graphical interface — Prompts 5A and 5B
 
 Implemented a normal WPF window with live time, session, progress, and connection state. See [WPF_GUIDE.md](WPF_GUIDE.md) for all new files, concepts, tests, and Smart App Control research. Initial automated verification: 18 WPF checks passed, including real rendered full/half/empty widths and closing during a pending connection. User GUI verification remains pending.
+
+Prompt 5B adds bounded visual transitions between received running values. Important changes and exact progress boundaries snap immediately; unavailable clears the display. See WPF_GUIDE.md for the formula, animation policy, manual checklist, and Smart App Control re-enabling guidance. User confirmation of live graphical behaviour remains pending.
+
+Final verification for prompts 5A/5B: both console and WPF builds passed with zero warnings/errors; all 42 WPF checks and 15 console reliability checks passed. Live GUI user verification remains pending. No push was performed.

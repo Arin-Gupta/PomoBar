@@ -83,3 +83,25 @@ PomoBar is still unsigned and can be blocked again when protection is enabled. T
 Source: [Microsoft Smart App Control FAQ](https://support.microsoft.com/en-gb/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions), particularly the manual enable, disable, and individual-app sections. Research performed during this development session. Microsoft's other overview pages still contain older restrictions, so use the live settings and current FAQ rather than assuming every device behaves identically.
 
 5A verification: WPF build succeeded with zero warnings/errors. All 27 WPF checks passed, including simulated-server polling, pause, session/colour changes, disconnection, automatic reconnection, and connected-window shutdown. All 15 local reliability checks passed after correcting the temporary harness's cancellation stopwatch to exclude initial connection refusal. The live Pomotroid smoke check reported unavailable both inside and outside the sandbox; live GUI verification is therefore pending.
+
+## Prompt 5B: smoothing without a second countdown
+
+`PomoBar.Wpf/RemainingProgressBar.cs` is the one additional application file for 5B. It extends WPF's ProgressBar with a Reading property, which receives an immutable ProgressUpdate (a record containing the target fraction and whether to animate). A dependency property is WPF's kind of property that supports binding and animation. Keeping the target and decision together prevents updates from being applied in the wrong order.
+
+Only small forward changes within the same running round are smoothed. The maximum transition is 200 milliseconds at a requested 30 animation frames per second. Each animation replaces the previous one and ends at the received value. It does not run ahead to predict future time. There is no extra polling loop or permanent rendering callback. Windows' client-area animation preference is respected.
+
+New sessions, first readings, reconnects, round/type/duration changes, restarts, pause/resume, large jumps, and exact full/half/empty values snap directly to the target. A pause or disconnect removes an active animation immediately upon receipt of the new state. Remaining-time text always displays the latest received value. Session colour changes on that same update. Because data is requested once per second, a Pomotroid action can take approximately one poll to reach the window; disconnections may require the operation timeout. During a normal 200 ms transition, the drawn fill briefly lies between the two most recent received values; it settles exactly on the target, with no accumulated drift.
+
+### Verify 5B yourself
+
+1. Start a fresh session: the bar should be full. During a running session, look for small, brief fill transitions.
+2. Pause: the time and bar should stop once the paused reading arrives. Resume and check that they follow Pomotroid again.
+3. Restart the current session: expect a full bar on the next reading, without a slow sweep from the old position.
+4. Change sessions: expect the correct colour immediately when the new session is displayed.
+5. Close Pomotroid during a transition: after disconnection is detected, expect --:-- and an empty grey bar. No old animation should restore the fill. Reopen and check recovery.
+6. For exact half, full, empty, zero-duration, and interrupted-animation checks, run the WPF checks command above. It supplies controlled sample states and verifies the actual control. You do not need to wait through half a real session to test the arithmetic.
+7. Close with X or Alt+F4 while connected or unavailable; then rerun to confirm a clean restart.
+
+Automated checks use the real WPF control and a local fake WebSocket server. They exercise deterministic cases without changing Pomotroid. They supplement your live verification, not replace it. The checks project references the installed ASP.NET Core shared framework solely to host that fake server; the application itself has no ASP.NET dependency or new NuGet packages. No performance benchmark or exhaustive Windows scaling/accessibility test has been performed in this milestone.
+
+Final 5B verification: the WPF and original console builds both succeeded with zero warnings and zero errors. All 42 WPF checks passed, including animation settling, pause interruption, reset, exact boundaries, disconnect interruption, and the simulated-server integration/reconnection path. All 15 console reliability checks passed earlier in this session. Live Pomotroid GUI verification remains pending because the endpoint was unavailable during assistant smoke checks; no live pause/round/reset checks are claimed. CPU use was not benchmarked. The user should perform the manual checks before marking milestone 5 complete.

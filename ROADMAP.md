@@ -51,10 +51,10 @@ Done when: `git status` works, the plan is understood, and the first commit is s
 
 ## 1. Open the first WPF window
 
-- [ ] Choose an editor and confirm it supports this .NET 10 workflow.
-- [ ] Create a separate `PomoBar.Wpf` application targeting `net10.0-windows`, preserving the working console project.
-- [ ] Explain each generated source and project file before changing it.
-- [ ] Build and launch a plain window, then close it normally.
+- [x] Confirm the PowerShell build/run workflow; an editor is optional for running. VS Code designer/debugger setup is not verified.
+- [x] Create a separate `PomoBar.Wpf` application targeting `net10.0-windows`, preserving the working console project.
+- [x] Explain every source and project file (see WPF_GUIDE.md).
+- [x] Build and open/close a real WPF window in automated checks; live user confirmation remains pending.
 
 Learn: C#, XAML, a project file, compilation, and running an application.
 
@@ -151,4 +151,8 @@ Use the reliability checklist in README.md. Build and simulated-server results a
 
 ## Guide milestone 5: graphical app
 
-Prompt 5A implemented: live WPF window reusing the connection files; 27 calculation/binding/layout/shutdown and simulated-server integration checks passed. Manual GUI confirmation remains pending. Prompt 5B will refine transitions after saving the 5A checkpoint, as authorised by the user. Docking and settings remain future milestones.
+Prompt 5A implemented: live WPF window reusing the connection files; 27 calculation/binding/layout/shutdown and simulated-server integration checks passed. Manual GUI confirmation remains pending. Prompt 5A is saved at dc1cde6. Prompt 5B now adds short, state-aware transitions without creating a local countdown. User confirmation of the graphical milestone remains pending. Docking and settings remain future milestones.
+
+Prompt 5B implementation: 200 ms bounded smoothing; pause/reset/session/disconnect changes cancel smoothing and apply fresh state; full/half/empty boundaries snap exactly. See WPF_GUIDE.md for manual checks. Next after user confirmation: guide prompt 6A research and planning, before any AppBar implementation.
+
+Validation for 5B: both builds passed with zero warnings/errors; 42 WPF checks passed. The GUI milestone is implemented and committed under the user's explicit authorisation, but remains awaiting their live verification.

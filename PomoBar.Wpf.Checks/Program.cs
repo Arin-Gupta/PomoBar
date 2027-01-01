@@ -61,6 +61,24 @@ internal static class Program
             model.SetUnavailable("test disconnect");
             Check(model.Remaining == "--:--" && model.RemainingFraction == 0 &&
                 model.Status == "Unavailable", "unavailable clears live display");
+            model.Apply(State(elapsed: 100));
+            Check(!model.Progress.Animate, "reconnected reading snaps");
+            model.Apply(State(elapsed: 101));
+            Check(model.Progress.Animate, "ordinary one-second decrease may smooth");
+            model.Apply(State(elapsed: 101, paused: true));
+            Check(!model.Progress.Animate, "pause stops transition");
+            model.Apply(State(elapsed: 102));
+            Check(!model.Progress.Animate, "resume snaps to fresh reading");
+            model.Apply(State());
+            Check(!model.Progress.Animate && model.RemainingFraction == 1, "restart snaps full");
+            model.Apply(State(elapsed: 1, kind: "short-break"));
+            Check(!model.Progress.Animate, "session change snaps");
+            model.Apply(State(elapsed: 749));
+            model.Apply(State(elapsed: 750));
+            Check(!model.Progress.Animate && model.Progress.Fraction == 0.5, "half boundary snaps");
+            model.Apply(State(elapsed: 1499));
+            model.Apply(State(elapsed: 1500));
+            Check(!model.Progress.Animate && model.Progress.Fraction == 0, "finished boundary snaps");
 
             // Open a real WPF window and exercise its bindings and template layout.
             var window = new MainWindow(65534);
@@ -80,6 +98,33 @@ internal static class Program
             window.Timer.SetUnavailable("test disconnect");
             Pump(30);
             Check(bar.Value == 0, "bound disconnected bar is empty");
+            window.Timer.Apply(State(elapsed: 100));
+            Pump(20);
+            double before = bar.Value;
+            window.Timer.Apply(State(elapsed: 101));
+            Pump(70);
+            if (SystemParameters.ClientAreaAnimation)
+                Check(bar.Value < before && bar.Value > window.Timer.RemainingFraction,
+                    "real animation moves between received values");
+            else
+                Check(bar.Value == window.Timer.RemainingFraction, "reduced motion snaps");
+            Pump(250);
+            Check(bar.Value == window.Timer.RemainingFraction, "animation settles on exact source value");
+            window.Timer.Apply(State(elapsed: 102));
+            Pump(40);
+            window.Timer.Apply(State(elapsed: 102, paused: true));
+            Check(bar.Value == window.Timer.RemainingFraction, "pause immediately cancels in-flight animation");
+            double frozen = bar.Value;
+            Pump(250);
+            Check(bar.Value == frozen, "paused bar stays frozen");
+            window.Timer.Apply(State());
+            Check(bar.Value == 1, "restart immediately full in rendered control");
+            window.Timer.Apply(State(elapsed: 1));
+            Pump(40);
+            window.Timer.SetUnavailable("test disconnect mid-animation");
+            Check(bar.Value == 0, "disconnect cancels in-flight animation immediately");
+            Pump(250);
+            Check(bar.Value == 0, "old animation cannot restore disconnected progress");
             window.Timer.Apply(State(elapsed: 750));
             Pump(30);
             Directory.CreateDirectory("artifacts");

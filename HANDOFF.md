@@ -6,4 +6,6 @@ Prompt 5A implements a normal live WPF window using existing connection/state so
 
 Validation: WPF build has zero warnings/errors; 27 calculation, real-window layout/binding/shutdown, and fake-server integration checks passed. All 15 temporary console reliability checks passed. The installed Pomotroid was unreachable in read-only live smoke checks both inside and outside the sandbox; do not claim live GUI validation. Manual GUI verification remains pending.
 
-Next: save the verified 5A checkpoint, then implement 5B's bounded progress transitions and verify pause, resets, exact boundaries, disconnection and shutdown. Follow the current user authorisation; do not begin AppBar work.
+Prompt 5A is committed at dc1cde6. Prompt 5B implements bounded 200 ms transitions via RemainingProgressBar.cs and atomic ProgressUpdate records. Next: user verifies the GUI using WPF_GUIDE.md. Do not mark the graphical stage user-confirmed yet. After confirmation, proceed to guide prompt 6A research/planning; do not begin AppBar implementation prematurely.
+
+Final 5B checks: 42 WPF checks passed; both application builds have zero warnings/errors. Save the verified 5B changes under the user's authorisation. Nothing is to be pushed. Manual GUI confirmation is still the next step.
