@@ -17,8 +17,11 @@ internal static class DisplayCatalog
     {
         if (all.Length == 0) throw new InvalidOperationException("Windows reported no available displays.");
         var primary = all.First(s => s.Primary);
-        var secondary = all.FirstOrDefault(s => !s.Primary && s.DeviceName == settings.SecondaryDevice)
-            ?? all.FirstOrDefault(s => !s.Primary);
+        // An explicitly selected but disconnected display must not select an
+        // unintended screen. With no saved choice, use the first available secondary.
+        var secondary = string.IsNullOrEmpty(settings.SecondaryDevice)
+            ? all.FirstOrDefault(s => !s.Primary)
+            : all.FirstOrDefault(s => !s.Primary && s.DeviceName == settings.SecondaryDevice);
         return settings.Displays switch
         {
             DisplayMode.Secondary => new[] { (secondary ?? primary).DeviceName },

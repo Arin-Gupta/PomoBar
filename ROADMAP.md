@@ -186,3 +186,16 @@ The user manually tested and confirmed Phase 3 works, and authorised Phase 4 (gu
 Next: review and automated regression coverage (milestone 10), then standalone Windows x64 packaging and documentation (11), then a local release-readiness review and publication instructions (12). Complete these in order. Future study/Anki features and automatic custom-theme matching remain outside this first release.
 
 Acceptance recheck: console build passed with zero warnings/errors; all 171 existing checks passed (25 settings, 29 host/UI, 46 WPF/network, 40 docking, 31 dual-display lifecycle). Native suites needed real desktop access because the sandbox could not query the taskbar. Both selected displays' work areas returned to their baselines. No startup setting or Pomotroid state was changed.
+
+## Phase 4 — milestone 10 implemented and automatically verified
+
+- [x] Review all application code and document severity/evidence in CODE_REVIEW.md.
+- [x] Correct missing-secondary selection and prevent unreadable oversized settings saves.
+- [x] Extend the existing dependency-free checks project with permanent protocol tests.
+- [x] Add scripts/Test.ps1 and TESTING.md for repeatable checks and manual acceptance.
+- [x] Release builds: zero warnings/errors; all 203 checks passed (27 storage, 32 host/UI, 46 WPF/integration, 27 protocol, 40 native docking, 31 dual-display lifecycle).
+- [ ] User: verify the new missing-secondary fallback on physical hardware.
+
+No new manual acceptance is implied. The user authorised continuing through Phase 4;
+next is milestone 11, local self-contained packaging and release documentation. MIT
+was explicitly selected by the user. Publishing remains unauthorised.

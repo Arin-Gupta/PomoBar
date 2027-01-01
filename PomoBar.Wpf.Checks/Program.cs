@@ -23,6 +23,12 @@ internal static class Program
         try
         {
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            if (args.Contains("--protocol"))
+            {
+                Task.Run(() => ProtocolChecks.RunAsync(Check)).GetAwaiter().GetResult();
+                app.Shutdown();
+                Console.WriteLine($"ALL {passed} PROTOCOL CHECKS PASSED"); return 0;
+            }
             if (args.Contains("--phase3-docking"))
             {
                 Phase3DockingChecks.Run(Check, Pump); app.Shutdown();

@@ -23,6 +23,12 @@ internal static class Phase3Checks
         check(DisplayCatalog.Select(defaults with { Displays = DisplayMode.Both }, screens).SequenceEqual(new[] { "primary", "left" }), "both selection");
         check(DisplayCatalog.Select(defaults with { Displays = DisplayMode.Secondary, SecondaryDevice = "removed" }, screens.Take(1).ToArray())
             .SequenceEqual(new[] { "primary" }), "removed secondary falls back to primary");
+        check(DisplayCatalog.Select(defaults with { Displays = DisplayMode.Secondary, SecondaryDevice = "removed" }, screens)
+            .SequenceEqual(new[] { "primary" }), "missing saved secondary does not switch to a different secondary");
+        check(DisplayCatalog.Select(defaults with { Displays = DisplayMode.Both, SecondaryDevice = "removed" }, screens)
+            .SequenceEqual(new[] { "primary" }), "both mode avoids duplicate primary when saved secondary is missing");
+        check(DisplayCatalog.Select(defaults with { Displays = DisplayMode.Both, SecondaryDevice = "left" }, screens)
+            .SequenceEqual(new[] { "primary", "left" }), "saved secondary is restored when available again");
         var model = new TimerViewModel();
         var state = new TimerState
         {

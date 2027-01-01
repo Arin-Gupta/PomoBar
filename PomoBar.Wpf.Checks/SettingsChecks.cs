@@ -53,6 +53,13 @@ internal static class SettingsChecks
         check(Directory.GetFiles(directory, "*.tmp").Length == 0, "successful saves leave no temporary files");
         store.Save(defaults);
         check(store.Load().Settings == defaults, "restore defaults round-trip");
+        bool oversizedRejected = false;
+        try { store.Save(defaults with { SecondaryDevice = new string('x', 65537) }); }
+        catch (InvalidDataException) { oversizedRejected = true; }
+        check(oversizedRejected && store.Load().Settings == defaults,
+            "oversized save cannot replace readable settings");
+        check(Directory.GetFiles(directory, "*.tmp").Length == 0,
+            "failed oversized save cleans temporary file");
         Console.WriteLine("Settings check artifacts: " + directory);
     }
 }

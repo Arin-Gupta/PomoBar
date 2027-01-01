@@ -62,6 +62,8 @@ public sealed class SettingsStore
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 JsonSerializer.Serialize(stream, settings, JsonOptions);
+                if (stream.Length > MaximumBytes)
+                    throw new InvalidDataException("Settings exceed the 64 KB limit.");
                 stream.Flush(flushToDisk: true);
             }
             // Replace only after the complete new file has been written in the same directory.
