@@ -1,6 +1,6 @@
 # PomoBar
 
-PomoBar is a planned Windows desktop application: a thin horizontal progress bar above the Windows taskbar showing the remaining Pomodoro session time from Pomotroid.
+PomoBar is a Windows desktop application: a thin horizontal progress bar above the Windows taskbar showing the remaining Pomodoro session time from Pomotroid.
 
 This is a beginner learning project using **C# and .NET 10**, with a WPF graphical app and the original console reader. See [WPF_GUIDE.md](WPF_GUIDE.md) for GUI run instructions, file explanations, and verification.
 
@@ -172,7 +172,7 @@ See [ROADMAP.md](ROADMAP.md) for the next steps. No Pomotroid source has been co
 
 ## Reliability stage: user-confirmed
 
-The console reliability stage (guide milestone 4) is user-confirmed. Current work is the graphical stage (guide milestone 5). A WPF window has since been implemented; see WPF_GUIDE.md. Automatic recovery uses the existing five-second operation timeout and a three-second retry delay. Invalid or incompatible replies also trigger retries with an explanation; retries cannot fix an incompatible protocol or incorrect port. Unknown session types are rejected rather than displayed as a valid live reading.
+The console reliability stage (guide milestone 4) is user-confirmed. The graphical stage is user-confirmed. Current work is docking and visual refinement (guide milestones 6 and 7). A WPF window has since been implemented; see WPF_GUIDE.md. Automatic recovery uses the existing five-second operation timeout and a three-second retry delay. Invalid or incompatible replies also trigger retries with an explanation; retries cannot fix an incompatible protocol or incorrect port. Unknown session types are rejected rather than displayed as a valid live reading.
 
 `async` and `await` allow operations such as waiting for a reply or retry delay to pause the method without tying up a thread. The cancellation token carries the Ctrl+C stop signal through connections, reads, and delays. `try`/`catch` handles expected failures; `await using` releases each connection before another is created. The monitor never creates its own countdown: every displayed reading comes from Pomotroid. Zero durations already produce `00:00`; elapsed values beyond the total clamp to zero. There is no progress division yet, so this stage introduces no division-by-zero path.
 
@@ -208,3 +208,17 @@ Implemented a normal WPF window with live time, session, progress, and connectio
 Prompt 5B adds bounded visual transitions between received running values. Important changes and exact progress boundaries snap immediately; unavailable clears the display. See WPF_GUIDE.md for the formula, animation policy, manual checklist, and Smart App Control re-enabling guidance. User confirmation of live graphical behaviour remains pending.
 
 Final verification for prompts 5A/5B: both console and WPF builds passed with zero warnings/errors; all 42 WPF checks and 15 console reliability checks passed. Live GUI user verification remains pending. No push was performed.
+
+## Docked desktop strip — current interface
+
+The graphical milestone is user-confirmed. The WPF app now reserves an 18-DIP strip above the primary monitor's visible bottom taskbar using Windows' AppBar API. Normal maximized windows leave room for it. It uses Pomotroid's default dark palette and Mona Sans typography; Pomotroid remains the timer engine.
+
+```powershell
+dotnet run --project .\PomoBar.Wpf\PomoBar.Wpf.csproj
+```
+
+Right-click the strip and choose Exit PomoBar. You may also select its taskbar entry and press Alt+F4. Hover for session/connection details. Pause shows Paused; unavailable time shows Offline --:-- and an empty fill. A duplicate launch exits without reserving another strip.
+
+Read [DOCKING_GUIDE.md](DOCKING_GUIDE.md) for the 6A plan, all native/appearance files, checks, supported layout, safe testing, editable appearance values, and recovery steps. [WPF_GUIDE.md](WPF_GUIDE.md) retains the earlier learning notes; its normal-window screenshots/instructions describe milestone 5, not the current docked layout. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the bundled fonts and license.
+
+Auto-hidden/non-bottom taskbars and secondary-monitor docking are unsupported in this milestone. Real scaling/resolution changes, Explorer restart, sleep/wake and exclusive fullscreen remain manual verification tasks even though relevant handlers are implemented. Automatic matching of custom Pomotroid themes is still future work. Docking and appearance await user confirmation; no push was performed.

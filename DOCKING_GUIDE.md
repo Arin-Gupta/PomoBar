@@ -51,4 +51,24 @@ Manual verification still required:
 5. Change display resolution and scaling using your normal Windows settings, then restore your preferred settings. Confirm position, height and text remain correct. Mathematical conversion tests do not prove real DPI-change behaviour.
 6. Check fullscreen, sleep/wake, Explorer restart, and additional monitors separately. Fullscreen yielding and re-registration handlers exist but these scenarios are not claimed tested. Auto-hide and non-bottom taskbars are explicitly unsupported; changing to one releases the reservation and ends docking with an explanation.
 
-Additional live checks: the actual strip's right-click Exit menu was opened and used. A second executable launch exited with code 0 while the first copy was running, confirming process-level duplicate prevention.
+Additional live checks: the actual strip's right-click Exit menu was opened. The automation tool rejected clicking the popup outside the 18-DIP parent bounds; menu-handler invocation is covered by WPF checks, and a physical menu click remains on the user checklist. A second executable launch exited with code 0 while the first copy was running, confirming process-level duplicate prevention.
+
+## Prompt 7: visual refinement after docking passed
+
+The default dark appearance now matches the verified Pomotroid 1.7.1 palette: work #FF4E4D, short break #05EC8C, long break #0BBDDB, background #2F384B, track #3D4457, and text #F6F2EB. The bar remains 18 DIPs high with no title bar, resize border, rounded corners, or decorative shadow. A dark label backing keeps the small right-aligned time readable over every fill colour. Pause dims the bar and adds Paused text; disconnection empties the fill and shows Offline --:--. Hover provides full session/connection details. Existing bounded progress smoothing is preserved.
+
+New appearance files:
+
+- PomotroidPalette.cs: the verified default palette, in one editable place. Typed Color properties allow XAML resources to consume it.
+- Appearance.xaml: shared brushes, font families, menu and tooltip styling. FontSize=11 and label Padding=8,0 are in MainWindow.xaml. HeightDip=18 is in AppBarService.cs; keep the XAML test-window height consistent if experimenting. No persistent settings interface is introduced yet.
+- Assets/Fonts/MonaSans-Regular.ttf and MonaSansMono-Regular.ttf: unmodified static versions of the same font families Pomotroid uses, embedded in PomoBar. WPF uses TrueType here rather than Pomotroid's variable webfonts. Fonts are not installed into Windows.
+- Assets/Fonts/OFL.txt: upstream SIL Open Font License/copyright notice, copied to build output.
+- THIRD_PARTY_NOTICES.md: font origin, pinned revision, palette references and redistribution notice. This adds an asset license, not a new license for the PomoBar source code.
+
+This matches Pomotroid's default dark theme. Reading arbitrary user theme selections automatically is still a separate planned Objective 1 step. No database or Pomotroid configuration files are read or written.
+
+During verification, a XAML resource type mismatch was caught (x:Static returned a string where WPF required a Color). It was fixed with typed colour properties before completion. Docking did not depend on that appearance change. Native docking and GUI checks were rerun after the fix.
+
+A taskbar entry is deliberately retained until the system-tray milestone so this test build remains easy to select and close. Minimize, maximize and move system commands are blocked for the docked strip: they must not leave an invisible reserved gap. Display-position notifications still reposition it when needed.
+
+Final verification: the WPF/checks build and original console build succeeded with zero warnings/errors. All 46 WPF checks passed, including exact bundled-font URI verification, paused/offline text, routed Exit handler, animations and fake-server recovery. All 40 real-desktop docking checks passed, including the production MainWindow's actual reserved bounds and close-time restoration. Native notification tests cover simulated fullscreen messages, not a real fullscreen application. Work area returned to its original 0,0–1920,1140 after all native checks. Real DPI/resolution changes and Explorer restart remain manual. No registry, startup, taskbar settings, Pomotroid files or database were modified. No push was performed.

@@ -4,8 +4,16 @@
         xmlns:local="clr-namespace:PomoBar.Wpf"
         Title="PomoBar" Width="620" Height="18" Left="0" Top="0"
         WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="True" ShowActivated="False"
-        Background="#202020" Foreground="#F5F5F5" FontFamily="Segoe UI"
+        Background="{DynamicResource BarBackground}" Foreground="{DynamicResource BarText}"
+        FontFamily="{DynamicResource UiFont}"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Appearance.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
     <Grid>
         <Grid.ContextMenu>
             <ContextMenu><MenuItem Header="Exit PomoBar" Click="Exit_Click" /></ContextMenu>
@@ -21,7 +29,8 @@
         </Grid.ToolTip>
         <local:RemainingProgressBar x:Name="TimerProgress" Minimum="0" Maximum="1"
                      Reading="{Binding Progress, Mode=OneWay}"
-                     Foreground="{Binding SessionColour}" Background="#202020"
+                     Foreground="{Binding SessionColour}" Background="{StaticResource BarTrack}"
+                     Opacity="{Binding ProgressOpacity}"
                      AutomationProperties.Name="Fraction of session time remaining">
             <ProgressBar.Template>
                 <ControlTemplate TargetType="ProgressBar">
@@ -33,8 +42,9 @@
                 </ControlTemplate>
             </ProgressBar.Template>
         </local:RemainingProgressBar>
-        <Border Background="#202020" HorizontalAlignment="Right" Padding="8,0">
-            <TextBlock Text="{Binding Remaining}" VerticalAlignment="Center" FontSize="11"
+        <Border Background="{StaticResource BarBackground}" HorizontalAlignment="Right" Padding="8,0">
+            <TextBlock Text="{Binding TimeLabel}" VerticalAlignment="Center" FontSize="11"
+                       FontFamily="{StaticResource TimerFont}"
                        AutomationProperties.Name="Remaining session time" />
         </Border>
     </Grid>

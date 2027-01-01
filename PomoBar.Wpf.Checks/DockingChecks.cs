@@ -9,6 +9,13 @@ internal static class DockingChecks
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetWindowAttribute(nint window, uint attribute,
         out AppBarNative.Rect value, int size);
+    [DllImport("user32.dll")]
+    private static extern nint SendMessage(nint window, uint message, nint wParam, nint lParam);
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsIconic(nint window);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static extern int GetWindowLong(nint window, int index);
 
     internal static void Run(Action<bool, string> check, Action<int> pump)
     {
@@ -70,12 +77,32 @@ internal static class DockingChecks
                     // Repeated notifications must not reserve additional strips or drift upward.
                     for (int i = 0; i < 5; i++) { service.Start(); pump(30); }
                     check(PrimaryMonitor().Work.Equals(work), "repeated layout negotiation does not accumulate space");
+                    uint notification = RegisterWindowMessage("PomoBar.AppBar.Callback.v1");
+                    for (int i = 0; i < 10; i++) SendMessage(handle, notification, 1, 0);
+                    pump(200);
+                    check(PrimaryMonitor().Work.Equals(work), "queued AppBar notifications do not drift");
+                    SendMessage(handle, 0x0112, 0xF020, 0); // SC_MINIMIZE on our own test strip
+                    pump(100);
+                    check(!IsIconic(handle) && PrimaryMonitor().Work.Equals(work),
+                        "minimize command cannot leave an invisible reservation");
+                    SendMessage(handle, notification, 2, 1); // Simulate fullscreen opening notification.
+                    pump(50);
+                    check((GetWindowLong(handle, -20) & 8) == 0, "fullscreen notification removes topmost stacking");
+                    SendMessage(handle, notification, 2, 0);
+                    pump(50);
+                    check((GetWindowLong(handle, -20) & 8) != 0, "fullscreen close notification restores stacking");
                     maximized.Close(); maximized = null;
                 }
             }
             finally
             {
                 maximized?.Close();
+                if (attempt == 2)
+                {
+                    strip.Close(); // Exercise WM_DESTROY fallback without explicitly disposing first.
+                    pump(100);
+                    check(service is null || !service.IsRegistered, "destroying window unregisters reservation");
+                }
                 service?.Dispose();
                 service?.Dispose(); // Cleanup must be safe to call twice.
                 strip.Close();
@@ -83,5 +110,27 @@ internal static class DockingChecks
             }
             check(PrimaryMonitor().Work.Equals(baseline.Work), "desktop area restored after exit " + attempt);
         }
+
+        // Verify the production window's SourceInitialized registration, not only the service.
+        var production = new MainWindow(65534);
+        try
+        {
+            production.Show();
+            pump(400);
+            var handle = new WindowInteropHelper(production).Handle;
+            check(GetWindowRect(handle, out var bounds) &&
+                bounds.Bottom == baseline.Work.Bottom && bounds.Top == PrimaryMonitor().Work.Bottom,
+                "production window uses the approved reserved strip");
+            check(bounds.Height == AppBarService.HeightPixels(GetDpiForWindow(handle)),
+                "production window has correct native height");
+        }
+        finally
+        {
+            production.Close();
+            var wait = System.Diagnostics.Stopwatch.StartNew();
+            while (production.IsVisible && wait.Elapsed < TimeSpan.FromSeconds(7)) pump(30);
+        }
+        check(!production.IsVisible, "production window closes during pending connection");
+        check(PrimaryMonitor().Work.Equals(baseline.Work), "production close restores original work area");
     }
 }

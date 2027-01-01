@@ -54,7 +54,7 @@ Done when: `git status` works, the plan is understood, and the first commit is s
 - [x] Confirm the PowerShell build/run workflow; an editor is optional for running. VS Code designer/debugger setup is not verified.
 - [x] Create a separate `PomoBar.Wpf` application targeting `net10.0-windows`, preserving the working console project.
 - [x] Explain every source and project file (see WPF_GUIDE.md).
-- [x] Build and open/close a real WPF window in automated checks; live user confirmation remains pending.
+- [x] Build and open/close a real WPF window in automated checks; the user has confirmed the graphical milestone works.
 
 Learn: C#, XAML, a project file, compilation, and running an application.
 
@@ -162,3 +162,9 @@ The user confirmed the graphical milestone works and authorised prompts 6A/6B, f
 ## Guide milestone 6: docking implemented, user verification pending
 
 Prompt 6A research/plan is in DOCKING_GUIDE.md. Prompt 6B implements real Windows AppBar reservation, 18-DIP borderless primary-monitor strip, native notifications, cleanup and single-instance prevention. All 31 real-desktop docking checks and 42 existing WPF checks passed. The real strip displayed a live Pomotroid reading; the right-click menu and duplicate process were checked. Actual DPI/resolution changes, fullscreen and Explorer restart remain manual checks. Prompt 7 is authorised conditionally and will proceed after this verified docking checkpoint.
+
+## Guide milestone 7: appearance implemented, user verification pending
+
+After native docking passed, the strip was refined with Pomotroid's verified default dark palette and embedded Mona Sans fonts, a contrasting time label, explicit paused/offline states, and matching menu/tooltip styling. No custom-theme auto-matching or settings are included. DOCKING_GUIDE.md explains the new files and tests. User verification of milestones 6/7 is the next task; do not advance to settings yet.
+
+Final implemented-stage checks: 40 native docking checks and 46 WPF checks passed; both application builds have zero warnings/errors. User confirmation of docking and appearance remains pending.

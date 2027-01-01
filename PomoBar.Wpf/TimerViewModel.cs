@@ -13,9 +13,13 @@ public sealed class TimerViewModel : INotifyPropertyChanged
     public string Status { get; private set; } = "Unavailable";
     public string Connection { get; private set; } = "Connecting";
     public string Details { get; private set; } = "Enable Pomotroid's WebSocket server to see live time.";
-    public string SessionColour { get; private set; } = "#808080";
+    public string SessionColour { get; private set; } = PomotroidPalette.Muted;
     public double RemainingFraction { get; private set; }
     public ProgressUpdate Progress { get; private set; } = new(0, false);
+    public double ProgressOpacity => Status == "Paused" ? 0.45 : 1;
+    public string TimeLabel => Connection == "Connected"
+        ? Status == "Paused" ? $"Paused  {Remaining}" : Remaining
+        : Connection == "Connecting" ? "Connecting  --:--" : "Offline  --:--";
 
     public void Apply(TimerState state)
     {
@@ -28,10 +32,10 @@ public sealed class TimerViewModel : INotifyPropertyChanged
         };
         SessionColour = state.RoundType switch
         {
-            "work" => "#FF5C5C",
-            "short-break" => "#4ADE80",
-            "long-break" => "#60A5FA",
-            _ => "#808080"
+            "work" => PomotroidPalette.Work,
+            "short-break" => PomotroidPalette.ShortBreak,
+            "long-break" => PomotroidPalette.LongBreak,
+            _ => PomotroidPalette.Muted
         };
         Remaining = $"{state.RemainingSeconds / 60:00}:{state.RemainingSeconds % 60:00}";
         RemainingFraction = state.TotalSeconds == 0 ? 0 :
@@ -64,7 +68,7 @@ public sealed class TimerViewModel : INotifyPropertyChanged
         previous = null;
         Status = "Unavailable";
         Connection = "Unavailable — retrying";
-        SessionColour = "#808080";
+        SessionColour = PomotroidPalette.Muted;
         Details = reason;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
     }

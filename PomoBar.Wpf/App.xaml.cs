@@ -19,11 +19,11 @@ public partial class App : Application
             Shutdown(1);
             return;
         }
-        var window = new MainWindow(port);
-        try { window.Show(); }
+        MainWindow? window = null;
+        try { window = new MainWindow(port); window.Show(); }
         catch (Exception error)
         {
-            window.Close();
+            window?.Close();
             MessageBox.Show(error.Message, "PomoBar — cannot dock", MessageBoxButton.OK, MessageBoxImage.Warning);
             Shutdown(1);
         }

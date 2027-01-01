@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:PomoBar.Wpf">
+    <SolidColorBrush x:Key="BarBackground" Color="{x:Static local:PomotroidPalette.BackgroundColour}" />
+    <SolidColorBrush x:Key="BarTrack" Color="{x:Static local:PomotroidPalette.TrackColour}" />
+    <SolidColorBrush x:Key="BarText" Color="{x:Static local:PomotroidPalette.TextColour}" />
+    <FontFamily x:Key="UiFont">pack://application:,,,/PomoBar.Wpf;component/Assets/Fonts/#Mona Sans</FontFamily>
+    <FontFamily x:Key="TimerFont">pack://application:,,,/PomoBar.Wpf;component/Assets/Fonts/#Mona Sans Mono</FontFamily>
+    <Style TargetType="ContextMenu">
+        <Setter Property="Background" Value="{StaticResource BarBackground}" />
+        <Setter Property="Foreground" Value="{StaticResource BarText}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BarTrack}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="HasDropShadow" Value="False" />
+    </Style>
+    <Style TargetType="MenuItem">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Highlight" Padding="12,6" Background="Transparent">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Highlight" Property="Background" Value="{StaticResource BarTrack}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{StaticResource BarBackground}" />
+        <Setter Property="Foreground" Value="{StaticResource BarText}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BarTrack}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="HasDropShadow" Value="False" />
+    </Style>
+</ResourceDictionary>

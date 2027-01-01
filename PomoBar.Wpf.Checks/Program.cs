@@ -57,7 +57,7 @@ internal static class Program
             Check(model.Remaining == "120:00", "minutes beyond one hour");
             foreach (var (kind, colour) in new[]
             {
-                ("work", "#FF5C5C"), ("short-break", "#4ADE80"), ("long-break", "#60A5FA")
+                ("work", "#FF4E4D"), ("short-break", "#05EC8C"), ("long-break", "#0BBDDB")
             })
             {
                 model.Apply(State(kind: kind));
@@ -65,9 +65,12 @@ internal static class Program
             }
             model.Apply(State(elapsed: 50, paused: true));
             Check(model.Status == "Paused" && model.Remaining == "24:10", "paused label and time");
+            Check(model.ProgressOpacity == 0.45 && model.TimeLabel == "Paused  24:10",
+                "pause has text and visual distinction");
             model.SetUnavailable("test disconnect");
             Check(model.Remaining == "--:--" && model.RemainingFraction == 0 &&
                 model.Status == "Unavailable", "unavailable clears live display");
+            Check(model.TimeLabel == "Offline  --:--", "disconnected label is explicit");
             model.Apply(State(elapsed: 100));
             Check(!model.Progress.Animate, "reconnected reading snaps");
             model.Apply(State(elapsed: 101));
@@ -92,6 +95,14 @@ internal static class Program
             window.Show();
             Pump(30);
             var bar = (ProgressBar)window.FindName("TimerProgress");
+            var uiFont = (FontFamily)window.FindResource("UiFont");
+            var timerFont = (FontFamily)window.FindResource("TimerFont");
+            Check(new Typeface(uiFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal)
+                .TryGetGlyphTypeface(out var uiGlyph) && uiGlyph.FontUri.OriginalString.Contains(
+                    "MonaSans-Regular.ttf", StringComparison.OrdinalIgnoreCase), "bundled Mona Sans font loads");
+            Check(new Typeface(timerFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal)
+                .TryGetGlyphTypeface(out var timerGlyph) && timerGlyph.FontUri.OriginalString.Contains(
+                    "MonaSansMono-Regular.ttf", StringComparison.OrdinalIgnoreCase), "bundled Mona Sans Mono font loads");
             foreach (var (elapsed, expected) in new[] { (0u, 1.0), (750u, 0.5), (1500u, 0.0) })
             {
                 window.Timer.Apply(State(elapsed: elapsed));
@@ -141,7 +152,8 @@ internal static class Program
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(bitmap));
             using (var output = File.Create("artifacts/wpf-preview.png")) encoder.Save(output);
-            window.Close();
+            var stripRoot = (FrameworkElement)window.Content;
+            ((MenuItem)stripRoot.ContextMenu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             var timeout = Stopwatch.StartNew();
             while (window.IsVisible && timeout.Elapsed < TimeSpan.FromSeconds(7)) Pump(30);
             Check(!window.IsVisible, "window closes while connection pending");
@@ -210,7 +222,7 @@ internal static class Program
             Check(window.Timer.Remaining == "12:30" && window.Timer.RemainingFraction == 0.5,
                 "GUI paused snapshot matches server");
             WaitFor(() => window.Timer.Session == "Short break", "GUI receives new round");
-            Check(window.Timer.SessionColour == "#4ADE80", "GUI changes round colour");
+            Check(window.Timer.SessionColour == "#05EC8C", "GUI changes round colour");
             WaitFor(() => window.Timer.Status == "Unavailable", "GUI detects disconnect");
             Check(window.Timer.Remaining == "--:--" && window.Timer.RemainingFraction == 0,
                 "GUI clears disconnected progress");

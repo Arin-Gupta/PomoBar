@@ -112,6 +112,13 @@ internal sealed class AppBarService : IDisposable
     private nint WindowMessage(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
     {
         if (disposed) return 0;
+        // A desktop reservation must not leave an invisible hole when taskbar controls
+        // try to minimize/maximize/move it. Explicit Exit still follows WM_CLOSE.
+        if (message == 0x0112 && ((long)wParam & 0xFFF0) is 0xF000 or 0xF010 or 0xF020 or 0xF030)
+        {
+            handled = true;
+            return 0;
+        }
         if ((uint)message == taskbarCreated)
         {
             // Explorer lost its registration list. Register again without touching system settings.

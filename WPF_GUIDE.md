@@ -1,5 +1,7 @@
 # WPF development notes: prompts 5A and 5B
 
+> The user has confirmed milestone 5. The current app is the docked strip from milestones 6/7; see [DOCKING_GUIDE.md](DOCKING_GUIDE.md). Normal-window instructions below are retained as learning history.
+
 ## Run the graphical app
 
 Open PowerShell (VS Code is optional), then run:

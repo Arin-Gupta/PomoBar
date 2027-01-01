@@ -5,7 +5,7 @@ This is the detailed prompt library for [Objective 1](VISION.md), alongside the 
 ## Current position and project-specific corrections
 
 - Project setup, Git/GitHub setup, and the console integration (guide milestones 1–3) are user-confirmed. Existing AGENTS.md already contains Prompt 0's learning instructions.
-- Guide milestone 4 is user-confirmed. Current implementation: milestone 5, prompts 5A and 5B, authorised together with a verified 5A commit before 5B. The user has confirmed the graphical milestone works.
+- Guide milestones 4 and 5 are user-confirmed. Current implementation: prompts 6A/6B and conditionally authorised prompt 7. Native docking checks passed before appearance work began. Docking/appearance await user verification; future prompts are not authorised by this status note.
 - This guide's numbering differs from the original ROADMAP.md. Follow this guide's order from now on; the original WPF steps remain useful smaller tasks within guide milestone 5.
 - The verified endpoint for Pomotroid 1.7.1 is `ws://127.0.0.1:1314/ws`. Use `/ws` wherever a pasted prompt below omits it.
 - Existing console output includes completed-or-skipped work rounds; the API cannot distinguish completed from skipped. Preserve that limitation and label.
