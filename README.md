@@ -16,13 +16,20 @@ This is a beginner learning project using **C# and .NET 10**, with WPF planned l
 
    Run this command from the project root (the folder containing this README). `dotnet run` builds the C# files and starts the console app. No extra NuGet packages are needed.
 
-4. You should see a connection message followed by lines such as:
+4. You should see a version header followed by a fresh block once per second, such as:
 
    ```text
-   work | running | Remaining: 24:59
+   PomoBar v0.1
+
+   Connection: Connected
+   Session: Work
+   Remaining: 18:42
+   Status: Running
+   Round: 1/4
+   Pomos completed/skipped: 0 (since reset)
    ```
 
-   This is an example, not a recorded reading from your timer. Try starting, pausing, resuming, and resetting Pomotroid. Check that remaining time matches its display within about one second, stays still when paused, and returns to the session duration after reset. Check a break session too.
+   This is an example, not a recorded reading from your timer. The header appears once; the readings below it repeat. Try starting, pausing, resuming, and resetting Pomotroid. Check that remaining time matches its display within about one second, stays still when paused, and returns to the session duration after reset. Before starting a fresh timer, status is `Stopped`.
 5. Press **Ctrl+C** in the terminal to stop the console app. Pomotroid keeps running.
 
 For a custom port, for example 1414:
@@ -38,20 +45,36 @@ If the connection fails, check that Pomotroid is open, its WebSocket server is e
 ### How the files work
 
 - `PomoBar.Console/PomoBar.Console.csproj` is the project recipe: build a console executable targeting .NET 10, with nullable-reference checks enabled. It has no external package dependencies.
-- `PomoBar.Console/Program.cs` is the entry point. It connects with .NET's `ClientWebSocket`, sends `{"type":"getState"}` once per second, reads a complete JSON reply, and prints the state. It handles Ctrl+C, connection errors, timeouts, and invalid replies. `await` lets it wait for messages without blocking a thread.
+- `PomoBar.Console/Program.cs` is the entry point. It asks the client for a fresh state once per second and prints the display. It handles Ctrl+C and shows connection/protocol errors. `await` lets it wait for an operation without blocking a thread; a cancellation token is a stop signal passed to those operations.
+- `PomoBar.Console/PomotroidClient.cs` owns .NET's `ClientWebSocket`, sends `{"type":"getState"}`, reads complete messages, and parses replies. It has no console or WPF code. A future WPF app can use the same `ConnectAsync` and `GetStateAsync` operations; call one operation at a time. `IAsyncDisposable` and `await using` mean the connection gets cleaned up when its owner finishes, including after errors.
+- `PomoBar.Console/ConsoleDisplay.cs` formats a snapshot into the labeled text block. Keeping formatting separate means a future GUI can display the same data differently.
 - `PomoBar.Console/TimerState.cs` describes the fields we read from JSON. The attributes map Pomotroid's names (such as `elapsed_secs`) to C# names (such as `ElapsedSeconds`). Remaining seconds are total minus elapsed, clamped at zero; the display uses minutes and seconds. For durations over an hour, minutes can exceed 59.
 
 Building also generates `bin/` (compiled app) and `obj/` (intermediate build files) inside the console folder. Git ignores both; you do not need to edit them.
 
+### Round and Pomodoro counts
+
+`Round` is Pomotroid's work-round position in the current cycle, not a lifetime total. Breaks show the associated work round. A short break replacing a disabled long break can report round `0`; the app shows the server's value rather than inventing a different one.
+
+Pomotroid's `session_work_count` starts at 1 for the first work round and increments when entering another work round. During work we subtract the current round; during breaks we use the counter directly. This gives the number of work rounds completed **or skipped** since Pomotroid's last full reset, continuing across long breaks. Restarting only the current round does not reset the sequence counter. The WebSocket snapshot cannot distinguish skipped rounds from fully completed Pomodoros, and does not expose daily/lifetime completion statistics. See the version's [round sequence implementation](https://github.com/Splode/pomotroid/blob/v1.7.1/src-tauri/src/timer/sequence.rs).
+
+Manual checks for this new display:
+
+- Compare `Round` with Pomotroid's current round indicator and configured rounds per long break.
+- Check `Work`, `Short Break`, and `Long Break`, plus `Running`, `Paused`, and `Stopped`.
+- During the first work round, the completed/skipped count should be 0. After that work finishes or is skipped into a break, it should be 1. The next work round should keep that count at 1.
+- After a long break, the cycle round should restart at 1 while the completed/skipped session count continues. A full sequence reset should return that count to 0.
+- Close Pomotroid: the app should report disconnection and stop producing live readings. Reopen Pomotroid and rerun the command. Press Ctrl+C to check shutdown without stopping Pomotroid.
+
 ### Connection contract and checks
 
-The [Pomotroid 1.7.1 WebSocket implementation](https://github.com/Splode/pomotroid/blob/v1.7.1/src-tauri/src/websocket/mod.rs) registers **`/ws`**, so this prototype uses `ws://127.0.0.1:1314/ws`. The general README omits that path. A reply is an object with `type: "state"` and a `payload` containing `elapsed_secs`, `total_secs`, `is_running`, `is_paused`, and `round_type`. Times are whole seconds. Extra fields are ignored; required fields must be present and valid.
+The [Pomotroid 1.7.1 WebSocket implementation](https://github.com/Splode/pomotroid/blob/v1.7.1/src-tauri/src/websocket/mod.rs) registers **`/ws`**, so this prototype uses `ws://127.0.0.1:1314/ws`. The general README omits that path. A reply is an object with `type: "state"` and a `payload` containing `elapsed_secs`, `total_secs`, `is_running`, `is_paused`, `round_type`, `work_round_number`, `work_rounds_total`, and `session_work_count`. Times are whole seconds. Extra fields are ignored; required fields must be present and valid.
 
 The server broadcasts changes, but does not broadcast a continuous countdown. We request fresh state once per second and skip unrelated broadcast messages while waiting for a state reply. We do not invent a local countdown between replies. Messages can span multiple WebSocket frames; the reader assembles them before parsing, with a 64 KB limit.
 
-Verified locally: .NET 10 build with zero warnings/errors, plus nine temporary local-server checks covering repeated requests, unrelated events, fragmented replies, paused/clamped time, zero duration, invalid replies, timeout, invalid port, and connection refusal. The test harness is under ignored `obj/` build output, not part of the app.
+Verified for the expanded display: .NET 10 build with zero warnings/errors and 14 temporary local-server checks covering repeated requests, unrelated events, fragmented replies, paused/clamped time, zero duration, invalid replies, timeout, invalid port, connection refusal, work/break labels, round counts, cycle rollover, reset, and cancellation while awaiting a reply. The test harness is under ignored `obj/` build output, not part of the app. The assistant's live endpoint check could not connect, but the user subsequently confirmed the expanded console works against Pomotroid.
 
-The user confirmed that the initial console prototype works against their Pomotroid and authorized committing and pushing this stage. Specific unreported manual checks should not be assumed to have passed.
+The user confirmed that both the initial console prototype and the expanded display with reusable client work against their Pomotroid, and authorized committing and pushing both stages. Specific unreported manual checks should not be assumed to have passed.
 
 ## Goals
 
@@ -101,7 +124,7 @@ Start with one application project. The following are responsibilities to introd
 
 Data flows from Pomotroid to timer state to display logic to the WPF view. The AppBar service handles placement separately. Start with sample timer data so the display can be learned and checked independently of integration.
 
-The console prototype above explores the optional WebSocket API before GUI work. Live pause/reset and round-transition behavior still needs your manual check. If a different installed release lacks this interface, investigate compatibility rather than modifying Pomotroid.
+The console prototype above explores the optional WebSocket API before GUI work. Both the initial reader and expanded round/count display are user-confirmed. If a different installed release lacks this interface, investigate compatibility rather than modifying Pomotroid.
 
 Windows' [AppBar documentation](https://learn.microsoft.com/en-us/windows/win32/shell/application-desktop-toolbars) explains how an app reserves desktop space and shares an edge with the taskbar. This will require more care than setting a window to stay on top. Fullscreen, scaling, auto-hide, and display changes need explicit testing.
 

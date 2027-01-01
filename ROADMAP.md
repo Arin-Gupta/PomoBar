@@ -15,6 +15,17 @@ The user confirmed the prototype overall; individual manual scenarios above rema
 
 No GUI or AppBar behavior in this step. The later milestones remain plans.
 
+## Completed: console v0.1 details and reusable connection
+
+- [x] Separate WebSocket communication from console formatting, preserving timeouts, cancellation, and error handling.
+- [x] Display connection, work/short-break/long-break session, remaining time, status, and current work round/total.
+- [x] Read the session work counter and explain that completed and skipped rounds cannot be distinguished by this API.
+- [x] Add persistent beginner learning instructions in AGENTS.md.
+- [ ] User: compare the expanded output with Pomotroid, including work/break transitions, round count, pause/resume, reset, and Ctrl+C.
+- [x] User confirmed the expanded console works and authorized committing and pushing this stage.
+
+The initial documentation and console reader were saved in two separate commits as requested. The user has now confirmed this expanded console milestone is complete. Individual manual scenarios remain unchecked unless specifically reported. No WPF interface or Pomotroid modifications belong to this step.
+
 ## 0. Prepare the workspace
 
 - [x] Check .NET 10 SDK, Windows Desktop runtime, reference pack, and WPF template package presence.
