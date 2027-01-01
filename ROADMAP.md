@@ -2,6 +2,12 @@
 
 Work through one milestone at a time: explain the new concepts, make the smallest useful change, check it, and review the diff. Save a Git commit only after the user has tested and approved the current step. A console prototype now comes before the WPF milestones below.
 
+## Session closeout and next task
+
+Console v0.1 is complete and user-confirmed at implementation commit `06f654d`. See [HANDOFF.md](HANDOFF.md) for the concise resume point, validation limits, and outstanding issues; the README retains detailed technical decisions and run instructions.
+
+Next: milestone 1 only. Confirm VS Code's WPF workflow, create a separate `PomoBar.Wpf` project targeting `net10.0-windows`, explain its generated files, and build and manually open/close a plain window. Keep the console app working. Live timer integration, progress controls, AppBar positioning, and startup behavior are outside this next task.
+
 ## Completed: initial console timer reader
 
 - [x] Identify the installed Pomotroid version (1.7.1) and inspect that version's WebSocket implementation.
@@ -37,12 +43,12 @@ The initial documentation and console reader were saved in two separate commits 
 
 Learn: SDK versus runtime; files versus folders; Git versus GitHub; snapshots and branches.
 
-Done when: `git status` works, the plan is understood, and the first commit is saved. A full build check belongs to milestone 1; sandbox restrictions limited some setup commands.
+Done when: `git status` works, the plan is understood, and the first commit is saved. The console build has since passed; WPF build and launch verification still belongs to milestone 1.
 
 ## 1. Open the first WPF window
 
 - [ ] Choose an editor and confirm it supports this .NET 10 workflow.
-- [ ] Create one WPF application targeting `net10.0-windows`.
+- [ ] Create a separate `PomoBar.Wpf` application targeting `net10.0-windows`, preserving the working console project.
 - [ ] Explain each generated source and project file before changing it.
 - [ ] Build and launch a plain window, then close it normally.
 
@@ -77,7 +83,7 @@ Done when: sample state changes update the display without mixing connection cod
 - [x] Confirm that version offers the optional local WebSocket server.
 - [ ] Enable the supported setting and inspect actual state responses without modifying Pomotroid.
 - [ ] Check message structure, update frequency, time units, and start/pause/reset/round-transition behavior.
-- [ ] Record the connection contract and decide how often fresh state is needed.
+- [x] Record the connection contract and use one-second state polling in the console prototype (see README).
 
 Learn: a local API, WebSockets, JSON messages, and checking assumptions against real behavior.
 
