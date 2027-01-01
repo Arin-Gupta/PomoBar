@@ -179,6 +179,10 @@ The user independently ran and confirmed all 25 settings-storage checks passed. 
 
 Prompts 8/9 and the explicit lifecycle/display extensions are now implemented and under final verification. Settings apply at Save, the tray controls the shared connection and all bars, Follow mode tracks the Pomotroid process, and selected monitors receive independent reservations. Startup is opt-in and never enabled by tests. See PHASE_3_GUIDE.md for manual checks and current controls. No new future milestones are authorised and no push is authorised.
 
-## Current status: Phase 3 implemented, user verification pending
+## Phase 3 accepted by the user
 
-Prompt 8 settings and prompt 9 tray/startup controls are implemented, along with the explicit Pomotroid-following and primary/secondary/both-display extensions. See PHASE_3_GUIDE.md and PHASE_3_HANDOFF.md. Verified storage, UI/host logic and real mixed-DPI dual-display reservations/restoration. Real sign-in, unplug/replug and actual engine exit/relaunch remain manual checks. Keep startup disabled unless the user chooses it. No push and no automatic phase-4 work.
+The user manually tested and confirmed Phase 3 works, and authorised Phase 4 (guide milestones 10–12), local commits after successful checks, and preparation of a first release. This confirms the milestone overall; it does not establish that every previously listed hardware/sign-in scenario was individually tested. Keep startup disabled unless the user chooses it. No push, tag, publication or repository-visibility change is authorised.
+
+Next: review and automated regression coverage (milestone 10), then standalone Windows x64 packaging and documentation (11), then a local release-readiness review and publication instructions (12). Complete these in order. Future study/Anki features and automatic custom-theme matching remain outside this first release.
+
+Acceptance recheck: console build passed with zero warnings/errors; all 171 existing checks passed (25 settings, 29 host/UI, 46 WPF/network, 40 docking, 31 dual-display lifecycle). Native suites needed real desktop access because the sandbox could not query the taskbar. Both selected displays' work areas returned to their baselines. No startup setting or Pomotroid state was changed.

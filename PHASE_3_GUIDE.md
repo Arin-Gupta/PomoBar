@@ -75,4 +75,4 @@ The new native position guard constrains only PomoBar's registered windows to th
 
 25 storage, 29 phase-3 logic/UI/host, 40 original docking, and 31 dual-display/host lifecycle checks passed. Startup was never enabled and actual sign-in remains untested. Real unplug/replug, Pomotroid exit/relaunch, Explorer restart and fullscreen require the manual checklist. WPF/checks and console builds passed with zero warnings/errors.
 
-Final GUI regression: all 46 original WPF checks passed after the rendering fixture was isolated from network callbacks. Total across the five suites: 171 passing checks. User manual confirmation is pending.
+Final GUI regression: all 46 original WPF checks passed after the rendering fixture was isolated from network callbacks. Total across the five suites: 171 passing checks. The user has now manually tested and confirmed Phase 3 works. Individual unreported scenarios are not separately claimed passed.

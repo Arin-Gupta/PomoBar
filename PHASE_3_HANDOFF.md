@@ -1,6 +1,6 @@
-# Phase 3 implementation — awaiting user verification
+# Phase 3 implementation — user-confirmed
 
-Prompts 8/9 and the explicitly authorised following/multi-display extensions are implemented. No push is authorised. Read PHASE_3_GUIDE.md for current commands, every new file and the full manual checklist. User confirmation is pending; do not advance to phase 4 automatically.
+Prompts 8/9 and the explicitly authorised following/multi-display extensions are implemented and now user-confirmed. The user has authorised Phase 4 and verified local commits. No push is authorised. Read PHASE_3_GUIDE.md for commands, file explanations and the manual checklist; use ROADMAP.md for current work.
 
 ## Behaviour to preserve
 
@@ -29,6 +29,6 @@ Actual tray icon gestures; real Pomotroid exit/relaunch; unplug/replug; Windows 
 
 ## Next session
 
-Review the user's manual results from PHASE_3_GUIDE.md, fix reported issues one at a time, and update ROADMAP.md only when they confirm completion. If no code changed, do not repeat all suites unnecessarily. Do not enable startup automatically or imply the fully exited host can observe another application's launch.
+Proceed through Phase 4 in the development guide, beginning with code review and tests. Do not enable startup automatically or imply the fully exited host can observe another application's launch.
 
-Final result: all 46 original WPF checks passed. All five suites total 171 passing checks. Implementation is verified at the automated/native-test level; user manual confirmation is still pending.
+Final result: all 46 original WPF checks passed. All five suites total 171 passing checks. The user has now confirmed the milestone overall; individual unreported manual scenarios remain unconfirmed.
