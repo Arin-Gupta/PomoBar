@@ -51,11 +51,15 @@ No user acceptance of these new changes is implied by the earlier Phase 3 confir
 - [x] Prepare release notes and [RELEASE_GUIDE.md](RELEASE_GUIDE.md), including tag, upload and visibility instructions.
 - [x] Record source/package inspection, exact sizes/checksums and remaining checks in RELEASE_VALIDATION.md.
 - [x] User accepts the packaged smoke scenarios; broader hardware/sign-in checks remain explicitly unconfirmed.
-- [ ] User: decide on public history/author details and approve publication.
-- [ ] Only with explicit approval: tag v1.0.0, push the reviewed source, attach ZIP/checksums to a GitHub Release and publish.
+- [x] User explicitly authorises installer preparation and GitHub release publication.
+- [x] Tag v1.0.0, push the reviewed source, attach installer/ZIP/checksums and publish the [release](https://github.com/Arin-Gupta/PomoBar/releases/tag/v1.0.0). Remote asset sizes/hashes match local files.
 - [ ] Only if requested: make the repository public after reviewing its history and author details.
 
-The source remote is already configured; local commits do not upload it. The next user milestone is acceptance of the packaged build, followed by explicit release authorisation. A first version can be complete without claiming every Windows/hardware combination is perfect.
+v1.0.0 is published in the currently private repository. The remaining release
+decision is whether to make the repository/history public. The installer passed
+isolated installation/removal checks; users can now test a normal installation,
+launch from Start, and uninstall through Windows Settings. Hardware-specific and
+clean-machine checks above remain unverified.
 
 ## After v1.0
 

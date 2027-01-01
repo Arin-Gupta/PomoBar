@@ -98,6 +98,9 @@ Bundled components keep their own terms. [Licence comparison](https://choosealic
 
 ## Final local readiness checklist
 
+This is a reusable checklist for future releases. Actual v1.0.0 completion and
+published asset verification are recorded in RELEASE_VALIDATION.md.
+
 - [ ] Inspect `git status --short` and review the intended source snapshot.
 - [ ] Run the package script successfully; review all warnings/failures.
 - [ ] Verify version 1.0.0 in project metadata, executable, archive and release notes.
@@ -129,7 +132,8 @@ Version `1.0.0` means first stable major release. Later fixes can be `1.0.1`,
 backward-compatible features `1.1.0`, and breaking changes `2.0.0`. A Git tag is a
 named pointer to the reviewed source commit; a GitHub Release adds notes/downloads.
 
-These are instructions, **not commands executed by this session**:
+For future releases, the equivalent commands are below. The v1.0.0 tag, source
+push and release upload have now been performed under the user's authorisation:
 
 ```powershell
 git status --short
