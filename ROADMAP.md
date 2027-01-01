@@ -8,9 +8,9 @@ This roadmap focuses on delivering Objective 1: the independent Windows progress
 
 Console v0.1 is complete and user-confirmed at implementation commit `06f654d`. See [HANDOFF.md](HANDOFF.md) for the concise resume point, validation limits, and outstanding issues; the README retains detailed technical decisions and run instructions.
 
-The supplied [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md) now sets the delivery order. Its milestones 1–3 are complete; current work is guide milestone 4, connection reliability, user-confirmed. This supersedes the previous next task of opening a plain WPF window. The original numbered tasks below remain smaller implementation checkpoints, not the guide's milestone numbers.
+The supplied [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md) now sets the delivery order. Its milestones 1–4 are user-confirmed; current work is guide milestone 5, graphical interface. This supersedes the previous next task of opening a plain WPF window. The original numbered tasks below remain smaller implementation checkpoints, not the guide's milestone numbers.
 
-After the user confirms reliability, proceed to guide milestone 5 in small WPF steps: begin with the plain-window checkpoint below, then sample display/binding and live integration. Do not start GUI work during reliability verification.
+The user authorised prompts 5A and 5B and a commit between them after verification. Prompt 5A is implemented and verified with a local simulated server. Live Pomotroid was unreachable in assistant smoke checks, including outside the sandbox. User GUI confirmation remains pending.
 
 ## Completed: initial console timer reader
 
@@ -148,3 +148,7 @@ Implemented: a reusable monitor that replaces failed connections, retries after 
 - [x] User confirms this stage is complete. No commit or push is authorised by this checklist.
 
 Use the reliability checklist in README.md. Build and simulated-server results are recorded there after execution; they do not replace testing with the installed Pomotroid. Theme matching and launching alongside Pomotroid remain planned Objective 1 checkpoints in the guide before calling the objective complete.
+
+## Guide milestone 5: graphical app
+
+Prompt 5A implemented: live WPF window reusing the connection files; 27 calculation/binding/layout/shutdown and simulated-server integration checks passed. Manual GUI confirmation remains pending. Prompt 5B will refine transitions after saving the 5A checkpoint, as authorised by the user. Docking and settings remain future milestones.

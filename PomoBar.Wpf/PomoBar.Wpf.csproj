@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Compile the existing connection files, without copying or rewriting them. -->
+    <Compile Include="../PomoBar.Console/PomotroidClient.cs" Link="Shared/PomotroidClient.cs" />
+    <Compile Include="../PomoBar.Console/PomotroidMonitor.cs" Link="Shared/PomotroidMonitor.cs" />
+    <Compile Include="../PomoBar.Console/TimerState.cs" Link="Shared/TimerState.cs" />
+  </ItemGroup>
+</Project>

@@ -2,7 +2,7 @@
 
 PomoBar is a planned Windows desktop application: a thin horizontal progress bar above the Windows taskbar showing the remaining Pomodoro session time from Pomotroid.
 
-This is a beginner learning project using **C# and .NET 10**, with WPF planned later. The first prototype is a console app that reads Pomotroid's timer. There is no GUI yet.
+This is a beginner learning project using **C# and .NET 10**, with a WPF graphical app and the original console reader. See [WPF_GUIDE.md](WPF_GUIDE.md) for GUI run instructions, file explanations, and verification.
 
 ## Run the console prototype
 
@@ -172,7 +172,7 @@ See [ROADMAP.md](ROADMAP.md) for the next steps. No Pomotroid source has been co
 
 ## Reliability stage: user-confirmed
 
-The current stage is milestone 4 in [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md). No WPF window has been added. Automatic recovery uses the existing five-second operation timeout and a three-second retry delay. Invalid or incompatible replies also trigger retries with an explanation; retries cannot fix an incompatible protocol or incorrect port. Unknown session types are rejected rather than displayed as a valid live reading.
+The current stage is milestone 4 in [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md). A WPF window has since been implemented; see WPF_GUIDE.md. Automatic recovery uses the existing five-second operation timeout and a three-second retry delay. Invalid or incompatible replies also trigger retries with an explanation; retries cannot fix an incompatible protocol or incorrect port. Unknown session types are rejected rather than displayed as a valid live reading.
 
 `async` and `await` allow operations such as waiting for a reply or retry delay to pause the method without tying up a thread. The cancellation token carries the Ctrl+C stop signal through connections, reads, and delays. `try`/`catch` handles expected failures; `await using` releases each connection before another is created. The monitor never creates its own countdown: every displayed reading comes from Pomotroid. Zero durations already produce `00:00`; elapsed values beyond the total clamp to zero. There is no progress division yet, so this stage introduces no division-by-zero path.
 
@@ -199,3 +199,8 @@ dotnet run --project .\PomoBar.Console\obj\ReliabilityChecks\ReliabilityChecks.c
 ```
 
 If the regular app command also reports an Application Control error, retain that error for troubleshooting; runtime verification remains blocked until the machine allows the built app to run.
+
+
+## Graphical interface — Prompt 5A
+
+Implemented a normal WPF window with live time, session, progress, and connection state. See [WPF_GUIDE.md](WPF_GUIDE.md) for all new files, concepts, tests, and Smart App Control research. Initial automated verification: 18 WPF checks passed, including real rendered full/half/empty widths and closing during a pending connection. User GUI verification remains pending.
