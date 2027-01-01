@@ -8,9 +8,9 @@ This roadmap focuses on delivering Objective 1: the independent Windows progress
 
 Console v0.1 is complete and user-confirmed at implementation commit `06f654d`. See [HANDOFF.md](HANDOFF.md) for the concise resume point, validation limits, and outstanding issues; the README retains detailed technical decisions and run instructions.
 
-The supplied [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md) now sets the delivery order. Its milestones 1–4 are user-confirmed; current work is guide milestone 5, graphical interface. This supersedes the previous next task of opening a plain WPF window. The original numbered tasks below remain smaller implementation checkpoints, not the guide's milestone numbers.
+The supplied [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md) now sets the delivery order. Its milestones 1–4 are user-confirmed; milestone 5 is user-confirmed; current work is guide milestone 6, native AppBar docking. This supersedes the previous next task of opening a plain WPF window. The original numbered tasks below remain smaller implementation checkpoints, not the guide's milestone numbers.
 
-The user authorised prompts 5A and 5B and a commit between them after verification. Prompt 5A is implemented and verified with a local simulated server. Live Pomotroid was unreachable in assistant smoke checks, including outside the sandbox. User GUI confirmation remains pending.
+The user authorised prompts 5A and 5B and a commit between them after verification. Prompt 5A is implemented and verified with a local simulated server. Live Pomotroid was unreachable in assistant smoke checks, including outside the sandbox. The user has confirmed the graphical milestone works.
 
 ## Completed: initial console timer reader
 
@@ -151,8 +151,10 @@ Use the reliability checklist in README.md. Build and simulated-server results a
 
 ## Guide milestone 5: graphical app
 
-Prompt 5A implemented: live WPF window reusing the connection files; 27 calculation/binding/layout/shutdown and simulated-server integration checks passed. Manual GUI confirmation remains pending. Prompt 5A is saved at dc1cde6. Prompt 5B now adds short, state-aware transitions without creating a local countdown. User confirmation of the graphical milestone remains pending. Docking and settings remain future milestones.
+Prompt 5A implemented: live WPF window reusing the connection files; 27 calculation/binding/layout/shutdown and simulated-server integration checks passed. The user has confirmed the graphical milestone works. Prompt 5A is saved at dc1cde6. Prompt 5B now adds short, state-aware transitions without creating a local countdown. The user has confirmed the graphical milestone works. Docking and settings remain future milestones.
 
 Prompt 5B implementation: 200 ms bounded smoothing; pause/reset/session/disconnect changes cancel smoothing and apply fresh state; full/half/empty boundaries snap exactly. See WPF_GUIDE.md for manual checks. Next after user confirmation: guide prompt 6A research and planning, before any AppBar implementation.
 
-Validation for 5B: both builds passed with zero warnings/errors; 42 WPF checks passed. The GUI milestone is implemented and committed under the user's explicit authorisation, but remains awaiting their live verification.
+Validation for 5B: both builds passed with zero warnings/errors; 42 WPF checks passed. The GUI milestone is implemented and committed under the user's explicit authorisation, and is now user-confirmed.
+
+The user confirmed the graphical milestone works and authorised prompts 6A/6B, followed by prompt 7 only if docking succeeds. Individual unreported scenarios remain unconfirmed. No push is authorised.
