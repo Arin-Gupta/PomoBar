@@ -8,7 +8,8 @@ Work through one milestone at a time. For each one: explain the new concepts, ma
 - [x] Check Git availability and existing author configuration.
 - [x] Write the project overview, ignore rules, and roadmap.
 - [x] Confirm the local repository is initialised on `main`.
-- [x] Review these documents and prepare the first local commit.
+- [x] Review these documents and save the first local commit.
+- [x] Connect a private GitHub repository and push the project plan as an online backup.
 
 Learn: SDK versus runtime; files versus folders; Git versus GitHub; snapshots and branches.
 
@@ -100,4 +101,4 @@ Done when: supported configurations are explicit and tested, and unsupported cas
 
 Learn: debug versus release builds, distribution choices, and release notes.
 
-Done when: you can use a local build and explain how its main parts work. Publishing to GitHub, adding a remote, and distributing releases are separate future decisions.
+Done when: you can use a local build and explain how its main parts work. The source repository is already backed up privately on GitHub; distributing application releases is a separate future decision.

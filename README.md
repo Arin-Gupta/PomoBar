@@ -62,6 +62,8 @@ Git records local snapshots called commits. GitHub is a separate online hosting 
 
 The repository uses branch `main`. A commit saves a snapshot locally; pushing copies saved commits to GitHub. For future changes:
 
+The private GitHub repository is [Arin-Gupta/PomoBar](https://github.com/Arin-Gupta/PomoBar), connected locally as `origin`. The initial project plan has been committed and pushed.
+
 ```powershell
 git status
 git add README.md ROADMAP.md .gitignore
