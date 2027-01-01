@@ -23,6 +23,13 @@ internal static class Program
         try
         {
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            if (args.Contains("--docking"))
+            {
+                DockingChecks.Run(Check, Pump);
+                app.Shutdown();
+                Console.WriteLine($"ALL {passed} DOCKING CHECKS PASSED");
+                return 0;
+            }
             if (args.Contains("--live"))
             {
                 var live = new MainWindow();
@@ -81,7 +88,7 @@ internal static class Program
             Check(!model.Progress.Animate && model.Progress.Fraction == 0, "finished boundary snaps");
 
             // Open a real WPF window and exercise its bindings and template layout.
-            var window = new MainWindow(65534);
+            var window = new MainWindow(65534, dock: false);
             window.Show();
             Pump(30);
             var bar = (ProgressBar)window.FindName("TimerProgress");
@@ -194,7 +201,7 @@ internal static class Program
             catch (WebSocketException) { }
         });
         Task.Run(() => server.StartAsync()).GetAwaiter().GetResult();
-        var window = new MainWindow(new Uri(server.Urls.Single()).Port);
+        var window = new MainWindow(new Uri(server.Urls.Single()).Port, dock: false);
         try
         {
             window.Show();

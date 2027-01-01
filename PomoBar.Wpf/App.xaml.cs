@@ -4,9 +4,12 @@ namespace PomoBar.Wpf;
 
 public partial class App : Application
 {
+    private SingleInstance? instance;
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        instance = SingleInstance.TryAcquire();
+        if (instance is null) { Shutdown(); return; }
         int port = 1314;
         if (e.Args.Length > 1 || (e.Args.Length == 1 &&
             (!int.TryParse(e.Args[0], out port) || port is < 1 or > 65535)))
@@ -16,6 +19,19 @@ public partial class App : Application
             Shutdown(1);
             return;
         }
-        new MainWindow(port).Show();
+        var window = new MainWindow(port);
+        try { window.Show(); }
+        catch (Exception error)
+        {
+            window.Close();
+            MessageBox.Show(error.Message, "PomoBar — cannot dock", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Shutdown(1);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        instance?.Dispose();
+        base.OnExit(e);
     }
 }

@@ -10,15 +10,32 @@ public partial class MainWindow : Window
     private Task monitoring = Task.CompletedTask;
     private bool closing;
     private bool allowClose;
+    private readonly bool dock;
+    private AppBarService? appBar;
     public TimerViewModel Timer { get; } = new();
 
-    public MainWindow(int port = 1314)
+    public MainWindow(int port = 1314, bool dock = true)
     {
         InitializeComponent();
         DataContext = Timer;
+        this.dock = dock;
         monitor = new PomotroidMonitor(port);
         Loaded += (_, _) => monitoring = MonitorAsync();
     }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        if (!dock) return;
+        appBar = new AppBarService(this, error =>
+        {
+            MessageBox.Show(error.Message, "PomoBar — docking stopped", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Close();
+        });
+        appBar.Start();
+    }
+
+    private void Exit_Click(object sender, RoutedEventArgs e) => Close();
 
     private async Task MonitorAsync()
     {
@@ -45,6 +62,7 @@ public partial class MainWindow : Window
         e.Cancel = true;
         if (closing) return;
         closing = true;
+        appBar?.Dispose(); // Release desktop space before waiting for network cleanup.
         shutdown.Cancel();
         await monitoring; // Allow socket cleanup to finish without freezing the window.
         allowClose = true;
@@ -55,6 +73,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         shutdown.Dispose();
+        appBar?.Dispose();
         base.OnClosed(e);
     }
 }
