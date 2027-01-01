@@ -1,13 +1,3 @@
-# Session handoff
+# Resume point
 
-The user confirmed the graphical milestone works. Confirmation saved at ef05d29. Native docking checkpoint: 551be2a. The current task implements DEVELOPMENT_GUIDE.md prompts 6A, 6B and conditionally 7; the native docking checks passed before appearance work proceeded. No push is authorised.
-
-Current app: borderless primary-monitor bottom AppBar, 18 DIPs tall, native space reservation/cleanup, queued layout/DPI/display notifications, Explorer re-registration, fullscreen yielding, single-instance mutex, right-click Exit and Alt+F4. A development taskbar entry remains until the tray milestone. Unsupported auto-hide/non-bottom layouts fail clearly and release the reservation. The timer monitor and protocol are unchanged; Pomotroid supplies all state.
-
-Appearance: verified Pomotroid 1.7.1 default dark palette, embedded official Mona Sans and Mona Sans Mono static fonts with OFL license. Custom theme auto-matching is not implemented. See DOCKING_GUIDE.md for every file, native declaration, evidence, manual checklist and recovery instructions. THIRD_PARTY_NOTICES.md records font sources.
-
-The actual strip displayed a live 25:00 reading. Duplicate executable launch exited with code 0. The right-click menu was observed; automated popup clicking was blocked by the tool's parent-window bounds, so a physical menu click remains a manual check. The menu event handler is covered by GUI checks. No Pomotroid timer-control commands were sent.
-
-Next: user verifies docking and appearance with Chrome/VS Code, normal app switching, live timer transitions, right-click exit/restoration and repeated launches. Real DPI/resolution changes, fullscreen, sleep/wake and Explorer restart remain unverified even when handlers are present. Do not mark milestones 6/7 complete until user confirmation. After confirmation, discuss guide milestone 8; do not add settings prematurely.
-
-Final verification: the WPF/checks build and original console build succeeded with zero warnings/errors. All 46 WPF checks passed, including exact bundled-font URI verification, paused/offline text, routed Exit handler, animations and fake-server recovery. All 40 real-desktop docking checks passed, including the production MainWindow's actual reserved bounds and close-time restoration. Native notification tests cover simulated fullscreen messages, not a real fullscreen application. Work area returned to its original 0,0–1920,1140 after all native checks. Real DPI/resolution changes and Explorer restart remain manual. No registry, startup, taskbar settings, Pomotroid files or database were modified. No push was performed.
+Read [PHASE_3_HANDOFF.md](PHASE_3_HANDOFF.md) for the exact unfinished user request, tested settings-storage checkpoint, remaining implementation sequence and commands. Docking/appearance are user-confirmed. Phase 3 is not complete. Do not push.

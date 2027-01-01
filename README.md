@@ -222,3 +222,7 @@ Right-click the strip and choose Exit PomoBar. You may also select its taskbar e
 Read [DOCKING_GUIDE.md](DOCKING_GUIDE.md) for the 6A plan, all native/appearance files, checks, supported layout, safe testing, editable appearance values, and recovery steps. [WPF_GUIDE.md](WPF_GUIDE.md) retains the earlier learning notes; its normal-window screenshots/instructions describe milestone 5, not the current docked layout. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the bundled fonts and license.
 
 Auto-hidden/non-bottom taskbars and secondary-monitor docking are unsupported in this milestone. Real scaling/resolution changes, Explorer restart, sleep/wake and exclusive fullscreen remain manual verification tasks even though relevant handlers are implemented. Automatic matching of custom Pomotroid themes is still future work. Docking and appearance await user confirmation; no push was performed.
+
+## Phase 3 settings foundation checkpoint
+
+Settings model/storage code and 25 storage checks now exist, but the app does not load or apply these settings yet. AppSettings.cs describes validated preferences; SettingsStore.cs translates them to/from JSON (serialisation) and saves a complete replacement file only after validation. SettingsChecks.cs tests these behaviours in ignored artifacts. No user settings, Windows startup entries, or display settings were changed. Settings UI, tray controls, Pomotroid-following and multi-monitor selection remain unfinished; see [PHASE_3_HANDOFF.md](PHASE_3_HANDOFF.md).

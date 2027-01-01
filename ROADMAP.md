@@ -159,12 +159,16 @@ Validation for 5B: both builds passed with zero warnings/errors; 42 WPF checks p
 
 The user confirmed the graphical milestone works and authorised prompts 6A/6B, followed by prompt 7 only if docking succeeds. Individual unreported scenarios remain unconfirmed. No push is authorised.
 
-## Guide milestone 6: docking implemented, user verification pending
+## Guide milestone 6: user-confirmed
 
 Prompt 6A research/plan is in DOCKING_GUIDE.md. Prompt 6B implements real Windows AppBar reservation, 18-DIP borderless primary-monitor strip, native notifications, cleanup and single-instance prevention. All 31 real-desktop docking checks and 42 existing WPF checks passed. The real strip displayed a live Pomotroid reading; the right-click menu and duplicate process were checked. Actual DPI/resolution changes, fullscreen and Explorer restart remain manual checks. Prompt 7 is authorised conditionally and will proceed after this verified docking checkpoint.
 
-## Guide milestone 7: appearance implemented, user verification pending
+## Guide milestone 7: user-confirmed
 
 After native docking passed, the strip was refined with Pomotroid's verified default dark palette and embedded Mona Sans fonts, a contrasting time label, explicit paused/offline states, and matching menu/tooltip styling. No custom-theme auto-matching or settings are included. DOCKING_GUIDE.md explains the new files and tests. User verification of milestones 6/7 is the next task; do not advance to settings yet.
 
 Final implemented-stage checks: 40 native docking checks and 46 WPF checks passed; both application builds have zero warnings/errors. User confirmation of docking and appearance remains pending.
+
+## Current phase 3 checkpoint — incomplete
+
+The user confirmed milestones 6/7 and authorised prompts 8/9 plus Pomotroid opening/closing synchronisation and first/second/both-display selection. Prompt 8 has a validated settings model and JSON store with 25 passing checks, but no settings UI or live application wiring yet. Prompt 9 and both extensions are unimplemented. See PHASE_3_HANDOFF.md for the exact authorised remaining work. Preserve the current working bar. No push is authorised.

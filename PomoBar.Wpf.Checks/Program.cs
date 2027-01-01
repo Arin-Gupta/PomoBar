@@ -23,6 +23,13 @@ internal static class Program
         try
         {
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            if (args.Contains("--settings"))
+            {
+                SettingsChecks.Run(Check);
+                app.Shutdown();
+                Console.WriteLine($"ALL {passed} SETTINGS CHECKS PASSED");
+                return 0;
+            }
             if (args.Contains("--docking"))
             {
                 DockingChecks.Run(Check, Pump);
