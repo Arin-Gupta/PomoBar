@@ -28,7 +28,7 @@ Published release: [PomoBar v1.0.0](https://github.com/Arin-Gupta/PomoBar/releas
 2027-01-01. Source commit/tag: `475377aa6dae381f2a8ce3bdc181baf669e9c84f` / `v1.0.0`.
 GitHub reported all three assets uploaded, with sizes and SHA-256 digests matching
 the local installer, ZIP and external checksum manifest. The release is published
-(not a draft). Repository visibility remains private pending the user's decision.
+(not a draft). The user explicitly approved exposing existing history; repository visibility is now public.
 
 The following original
 local-only record is retained as historical evidence; its older ZIP checksum and

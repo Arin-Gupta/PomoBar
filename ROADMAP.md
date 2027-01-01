@@ -6,8 +6,8 @@ Deliver the independent Windows progress bar first. Work in the order in [DEVELO
 
 The user has manually tested and accepted Phase 3 and the packaged application,
 and now explicitly authorises final documentation polish, an installable application,
-and GitHub publication. MIT was explicitly selected. Repository visibility requires
-a separate decision because old history includes author email/local paths.
+and GitHub publication. MIT was explicitly selected. The user also explicitly
+approved making the repository public with its existing history.
 
 ## Completed and user-confirmed: Phases 1–3
 
@@ -53,10 +53,9 @@ No user acceptance of these new changes is implied by the earlier Phase 3 confir
 - [x] User accepts the packaged smoke scenarios; broader hardware/sign-in checks remain explicitly unconfirmed.
 - [x] User explicitly authorises installer preparation and GitHub release publication.
 - [x] Tag v1.0.0, push the reviewed source, attach installer/ZIP/checksums and publish the [release](https://github.com/Arin-Gupta/PomoBar/releases/tag/v1.0.0). Remote asset sizes/hashes match local files.
-- [ ] Only if requested: make the repository public after reviewing its history and author details.
+- [x] User explicitly approves public history; repository visibility changed to public and verified.
 
-v1.0.0 is published in the currently private repository. The remaining release
-decision is whether to make the repository/history public. The installer passed
+v1.0.0 is published in the public repository with the user's approval. The installer passed
 isolated installation/removal checks; users can now test a normal installation,
 launch from Start, and uninstall through Windows Settings. Hardware-specific and
 clean-machine checks above remain unverified.

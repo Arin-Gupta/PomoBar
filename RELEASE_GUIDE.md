@@ -154,5 +154,6 @@ The existing remote is `Arin-Gupta/PomoBar`. If it remains private, downloads re
 restricted to people with access. When explicitly ready to make it public, review
 history/author details and any prior workflow logs, then use repository Settings >
 General > Danger Zone > Change repository visibility. Follow GitHub's confirmation
-steps yourself. No visibility change has been made here.
+steps when appropriate. For v1.0.0, the user explicitly approved public visibility
+including existing history, and that change has now been performed and verified.
 [GitHub visibility documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)
