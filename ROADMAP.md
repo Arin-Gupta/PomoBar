@@ -1,0 +1,103 @@
+# PomoBar roadmap
+
+Work through one milestone at a time. For each one: explain the new concepts, make the smallest useful change, check it, review the diff, and save a local Git commit. The application has not been created yet.
+
+## 0. Prepare the workspace (current step)
+
+- [x] Check .NET 10 SDK, Windows Desktop runtime, reference pack, and WPF template package presence.
+- [x] Check Git availability and existing author configuration.
+- [x] Write the project overview, ignore rules, and roadmap.
+- [x] Confirm the local repository is initialised on `main`.
+- [x] Review these documents and prepare the first local commit.
+
+Learn: SDK versus runtime; files versus folders; Git versus GitHub; snapshots and branches.
+
+Done when: `git status` works, the plan is understood, and the first commit is saved. A full build check belongs to milestone 1; sandbox restrictions limited some setup commands.
+
+## 1. Open the first WPF window
+
+- [ ] Choose an editor and confirm it supports this .NET 10 workflow.
+- [ ] Create one WPF application targeting `net10.0-windows`.
+- [ ] Explain each generated source and project file before changing it.
+- [ ] Build and launch a plain window, then close it normally.
+
+Learn: C#, XAML, a project file, compilation, and running an application.
+
+Done when: the build succeeds and you can open and close the window yourself. Do not add AppBar behavior yet.
+
+## 2. Draw a static progress display
+
+- [ ] Add a time label and horizontal progress bar using sample values.
+- [ ] Define progress as time remaining, so the bar shrinks toward zero.
+- [ ] Check full, half-full, and empty states.
+
+Learn: controls, layout, properties, and basic time formatting.
+
+Done when: the sample states display clearly in a normal window.
+
+## 3. Separate state from appearance
+
+- [ ] Introduce a timer-state model and a small view model.
+- [ ] Bind the label and bar to the view model.
+- [ ] Simulate running, paused, break, finished, and disconnected states locally.
+- [ ] Check zero duration and prevent negative remaining time or invalid progress.
+
+Learn: classes, properties, data binding, and MVVM through a small example.
+
+Done when: sample state changes update the display without mixing connection code into the view. Add focused tests for time/progress calculations once those calculations exist.
+
+## 4. Confirm Pomotroid integration feasibility
+
+- [ ] Identify the installed Pomotroid version and compare its documentation with the current repository.
+- [ ] Confirm that version offers the optional local WebSocket server.
+- [ ] Enable the supported setting and inspect actual state responses without modifying Pomotroid.
+- [ ] Check message structure, update frequency, time units, and start/pause/reset/round-transition behavior.
+- [ ] Record the connection contract and decide how often fresh state is needed.
+
+Learn: a local API, WebSockets, JSON messages, and checking assumptions against real behavior.
+
+Done when: there is a confirmed way to read accurate live timer state. If this interface is unavailable, stop this milestone and investigate compatible releases before promising integration.
+
+## 5. Connect the display to Pomotroid
+
+- [ ] Use built-in .NET WebSocket and JSON APIs to read verified state messages.
+- [ ] Update WPF safely on its UI thread.
+- [ ] Keep Pomotroid authoritative; resynchronise any locally smoothed countdown.
+- [ ] Handle unavailable server, malformed messages, disconnects, reconnection, and shutdown.
+
+Learn: asynchronous code, errors, cancellation, and UI thread updates.
+
+Done when: work/break changes, pause, resume, and reset match Pomotroid, and closing Pomotroid visibly marks the connection unavailable.
+
+## 6. Reserve desktop space with AppBar
+
+- [ ] Introduce a small Windows API wrapper and explain every native declaration.
+- [ ] Register the window and negotiate a thin bottom-edge rectangle above the taskbar.
+- [ ] Respond to position notifications and release the reservation when closing.
+- [ ] Keep a clear way to exit during development.
+
+Learn: native APIs, window handles, coordinate systems, and resource cleanup.
+
+Done when: a maximized normal window leaves space for PomoBar on one monitor with a bottom taskbar, and closing PomoBar returns that space.
+
+## 7. Check real Windows behavior
+
+- [ ] Test display scaling, resolution changes, taskbar auto-hide, and Explorer restart.
+- [ ] Test sleep/wake, fullscreen applications, and repeated launch/exit.
+- [ ] Decide and document secondary-monitor and non-bottom-taskbar support.
+- [ ] Check text readability, keyboard access, and progress meaning without relying on color alone.
+
+Learn: manual test cases, reproducing bugs, and documenting limitations.
+
+Done when: supported configurations are explicit and tested, and unsupported cases have a clear fallback.
+
+## 8. Prepare a local release
+
+- [ ] Document how to build, run, configure, and exit PomoBar.
+- [ ] Produce and test a local release build; explain runtime requirements.
+- [ ] Review dependencies, licensing, error handling, and remaining limitations.
+- [ ] Consider settings and automatic startup only after the core behavior is reliable.
+
+Learn: debug versus release builds, distribution choices, and release notes.
+
+Done when: you can use a local build and explain how its main parts work. Publishing to GitHub, adding a remote, and distributing releases are separate future decisions.

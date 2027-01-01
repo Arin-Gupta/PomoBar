@@ -1,0 +1,35 @@
+# Compiled output and intermediate build files
+[Bb]in/
+[Oo]bj/
+artifacts/
+
+# Visual Studio and Rider caches and personal settings
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test results and coverage output
+TestResults/
+*.trx
+coverage/
+*.coverage
+*.coveragexml
+
+# Generated packages and publishing output
+*.nupkg
+*.snupkg
+publish/
+*.pubxml.user
+
+# Local logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Local environment secrets; keep real secrets out of source control
+.env
+.env.*
+!.env.example
